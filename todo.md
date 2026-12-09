@@ -1,0 +1,56 @@
+# Revisão solicitada
+
+## Retomada imediata
+
+- [x] Entregar uma nova versão do projeto com a revisão aplicada, não apenas a orientação.
+
+- [x] Reproduzir o layout mobile dos cards de serviços conforme as capturas enviadas.
+- [x] Garantir marcadores vermelhos, ícones em blocos rosados e CTA com seta.
+- [x] Configurar mensagens contextuais de WhatsApp para cada serviço.
+- [x] Manter avaliações sem inventar nomes ou comentários; o escopo final usa somente o resumo e o mini gráfico.
+- [x] Exibir 284+ avaliações históricas e cerca de 88 recentes conforme os números informados pelo cliente.
+- [x] Receber a distribuição aproximada informada pelo cliente por estrela e aplicá-la ao gráfico.
+- [x] Fazer o gráfico recalcular quantidades e percentuais quando novas avaliações reais forem adicionadas.
+- [x] Validar a galeria mobile com as fotos reais/autorizadas enviadas pelo cliente.
+- [x] Validar responsividade, links principais e persistência da base de avaliações no escopo final.
+- [x] Configurar Open Graph e Twitter Card com logo/imagem, título e descrição chamativa para compartilhamento.
+- [x] Resolver conflitos gerados ao adicionar banco e servidor sem perder a landing page existente.
+- [x] Persistir avaliações novas no banco, mantendo histórico estável quando o Google Ads sair do ar.
+- [x] Substituir imagens por assets reais extraídos da pasta compartilhada e nomear corretamente.
+- [x] Ajustar cards para iPhone e demais celulares sem texto excessivamente grande.
+- [x] Executar migração, testes, build, validação visual e gerar ZIP final para entrega.
+- [x] Usar o acervo histórico agregado informado pelo cliente no escopo final, sem lista detalhada de avaliações.
+- [x] Manter a base histórica agregada estável no site e somar novas avaliações persistidas do site.
+- [x] Derivar o gráfico de estrelas do acervo base informado e somar novas avaliações do site em tempo real.
+- [x] Validar leitura do banco, atualização automática e principais links de contato; o formulário público foi removido por decisão do cliente.
+- [x] Substituir a imagem externa e os recortes provisórios por fotos originais aprovadas, caso sejam enviadas.
+- [x] Preservar o resumo histórico agregado no site, independente da visibilidade do Google Ads.
+- [x] Separar visualmente avaliações arquivadas do Google das novas avaliações enviadas diretamente pelo site.
+- [x] Aplicar a distribuição aproximada explicitamente informada pelo cliente ao mini gráfico.
+- [x] Atualizar o ZIP e o checkpoint após a configuração do acervo agregado.
+- [x] Salvar checkpoint após a migração sourceDate, labels de origem e datas originais das avaliações arquivadas.
+- [x] Substituir a imagem principal por uma ilustração cartunesca profissional, sem aparência fotográfica.
+- [x] Transformar a seção de diferenciais em um bloco preto horizontal com texto legível.
+- [x] Remover Reparo Hidráulico Externo e Equipamentos Profissionais da galeria.
+- [x] Implementar clique na galeria para abrir o trabalho, título e descrição.
+- [x] Ocultar o formulário público de envio de avaliações e manter somente o resumo/lista arquivada.
+- [x] Manter o gráfico baseado na distribuição aproximada explicitamente informada pelo cliente, sem criar comentários ou avaliações falsas.
+- [x] Atualizar o texto de atendimento para Florianópolis e proximidades.
+- [x] Receber a lista de regiões próximas atendidas para exibir ao clicar no atendimento.
+- [x] Baixar e identificar as novas fotos da pasta do Drive 16VC8_kSErgzARtvVu-hKKf4UlUHl_Uyc.
+- [x] Substituir a galeria atual pelas novas fotos e remover as imagens antigas indicadas.
+- [x] Manter a animação/modal de clique com nome e descrição corretos para cada foto.
+- [x] Restaurar a cor anterior do bloco de diferenciais e garantir contraste legível.
+- [x] Criar submenu expansível de áreas atendidas com a lista enviada pelo cliente.
+- [x] Validar a nova galeria, submenu, responsividade, testes e build.
+- [x] Recortar as fotos originais baixadas, removendo barra do navegador e interfaces sobrepostas, e substituir os dois recortes provisórios restantes.
+- [x] Configurar a distribuição base aproximada informada pelo cliente para 284 avaliações: 1★≈1%, 2★≈3%, 3★=0%, 4★≈20%, restante 5★.
+- [x] Somar novas avaliações persistidas ao mini gráfico sem alterar a base histórica.
+- [x] Remover a lista detalhada de avaliações e manter apenas o resumo/gráfico.
+- [ ] Receber o arquivo original da foto circulada e substituir somente o item correspondente da galeria.
+- [x] Gerar nova ilustração do hero em estilo vetorial/cartum preto, branco e vermelho, inspirada na logo, sem texto incorporado.
+- [x] Aplicar a nova ilustração ao hero e validar o enquadramento no desktop e no celular.
+- [x] Implementar refresh automático e teste do recálculo do mini gráfico após nova avaliação persistida.
+- [x] Redesenhar o painel de áreas atendidas para não expor nem empurrar a tela inteira.
+- [x] Organizar bairros e regiões em um painel discreto, responsivo e acessível.
+- [x] Validar o painel em celular e desktop e gerar ZIP atualizado.
