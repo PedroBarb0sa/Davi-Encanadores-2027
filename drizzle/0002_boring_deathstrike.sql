@@ -1,0 +1,2 @@
+ALTER TABLE `site_reviews` ADD `status` enum('pending','approved','rejected') DEFAULT 'approved' NOT NULL;--> statement-breakpoint
+ALTER TABLE `site_reviews` ADD `updatedAt` timestamp DEFAULT (now()) NOT NULL ON UPDATE CURRENT_TIMESTAMP;
