@@ -1,5 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /admin/
-Disallow: /api/
-Sitemap: https://davi-hidro-l74oaxmy.manus.space/sitemap.xml

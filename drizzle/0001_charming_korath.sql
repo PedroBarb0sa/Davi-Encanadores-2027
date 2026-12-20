@@ -1,1 +1,0 @@
-ALTER TABLE `site_reviews` ADD `sourceDate` varchar(64);
