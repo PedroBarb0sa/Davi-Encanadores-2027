@@ -1,0 +1,40 @@
+{
+  "reviews": [],
+  "gallery": [
+    {
+      "id": 1,
+      "src": "/assets/trabalho-1.jpg",
+      "title": "Reparo Hidráulico Externo",
+      "description": "Execução de reparo hidráulico externo em área residencial, com escavação e instalação cuidadosa.",
+      "sortOrder": 1,
+      "active": 1
+    },
+    {
+      "id": 2,
+      "src": "/assets/trabalho-2.jpg",
+      "title": "Instalação de Aquecedor",
+      "description": "Instalação e ajuste de aquecedor em ambiente interno, com atenção à segurança e ao acabamento.",
+      "sortOrder": 2,
+      "active": 1
+    },
+    {
+      "id": 3,
+      "src": "/assets/trabalho-3.jpg",
+      "title": "Manutenção Hidráulica",
+      "description": "Manutenção hidráulica em pia, com troca e vedação de sifão e acabamento cuidadoso.",
+      "sortOrder": 3,
+      "active": 1
+    },
+    {
+      "id": 4,
+      "src": "/assets/trabalho-4.jpg",
+      "title": "Reparo de Ralo",
+      "description": "Reparo de ralo residencial para recuperar o escoamento e reduzir o risco de infiltrações.",
+      "sortOrder": 4,
+      "active": 1
+    }
+  ],
+  "metrics": {},
+  "nextReviewId": 1,
+  "nextGalleryId": 5
+}
