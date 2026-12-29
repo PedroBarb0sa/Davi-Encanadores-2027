@@ -14,12 +14,22 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add("js")</script>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=20261229e">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Plumber","name":"Davi Encanadores","telephone":"+55 48 8401-7604","areaServed":"Florianópolis e proximidades","availableLanguage":"pt-BR","openingHours":"Mo-Su 00:00-23:59","sameAs":["https://www.instagram.com/daviencanadores"]}
 </script>
 </head>
 <body>
+<div id="loader" role="status" aria-label="Carregando Davi Encanadores">
+  <div class="loader-inner">
+    <div class="loader-logo"><img src="assets/logo.png" alt="" onerror="this.remove()"><span class="loader-drop" aria-hidden="true"></span></div>
+    <div class="loader-name">Davi <em>Encanadores</em></div>
+    <div class="loader-sub">Bem-vindo · Hidráulica &amp; Aquecimento</div>
+    <div class="loader-bar"><span></span></div>
+  </div>
+</div>
+<div id="ripples" aria-hidden="true"></div>
+<div id="scrollProgress" aria-hidden="true"></div>
 <canvas id="water" aria-hidden="true"></canvas>
 <div class="grain" aria-hidden="true"></div>
 
@@ -64,7 +74,7 @@
     <div class="hero-visual reveal">
       <div class="stage" id="stage">
         <canvas id="wrench3d" aria-label="Chave de boca dupla 3D interativa. Arraste para girar."></canvas>
-        <div class="wrench-fallback" aria-hidden="true">🔧</div>
+        <div class="wrench-fallback" aria-hidden="true"><svg viewBox="0 0 200 520" role="img" aria-label="Chave de boca dupla"><defs><linearGradient id="fbSilver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8e9ec"/><stop offset=".5" stop-color="#a9adb6"/><stop offset="1" stop-color="#d7d9de"/></linearGradient></defs><path fill="url(#fbSilver)" stroke="#55585f" stroke-width="4" d="M62 18a52 52 0 1 0 76 0l-24 34v58l-14 24v252l14 24v58l24 34a52 52 0 1 1-76 0l24-34v-58l14-24V134L86 110V52Z"/></svg></div>
         <div class="stage-shadow"></div>
         <div class="chip chip-a"><b>PRECISÃO</b><span>serviço que permanece</span></div>
         <div class="chip chip-b"><b>24H</b><span>dia e noite</span></div>
@@ -147,6 +157,7 @@
   </div>
 </section>
 
+
 <!-- GALERIA -->
 <section class="section gallery-sec" id="galeria">
   <div class="wrap">
@@ -181,7 +192,7 @@
           <label class="field">Nome público
             <input id="reviewName" type="text" maxlength="80" required autocomplete="name" placeholder="Seu nome">
           </label>
-          <div class="field"><span>Nota</span>
+          <div class="field"><span>Nota <b class="rating-label" id="ratingLabel">Excelente</b></span>
             <div class="rating" id="rating" role="radiogroup" aria-label="Nota em estrelas">
               <button type="button" data-v="1" aria-label="1 estrela">★</button>
               <button type="button" data-v="2" aria-label="2 estrelas">★</button>
@@ -191,6 +202,7 @@
             </div>
           </div>
           <button class="btn btn-red btn-lg" type="submit" id="reviewSubmit">Enviar avaliação ↗</button>
+          <div class="review-success" id="reviewSuccess" aria-hidden="true"><span class="success-check">✓</span></div>
           <small class="feedback" id="reviewFeedback" role="status"></small>
         </form>
       </div>
@@ -277,6 +289,6 @@
 </div>
 
 <script src="vendor/three.min.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=20261229e"></script>
 </body>
 </html>

@@ -97,7 +97,7 @@ Render, Railway, Fly.io. Passo a passo:
 4. Aguarde a propagação (minutos até 48h) e ative o HTTPS na hospedagem
    (Let's Encrypt, geralmente 1 clique). Teste https://seudominio e
    https://www.seudominio.
-5. Tanto robots.txt quanto sitemap.xml já estão configurados para davicanadores.com.br; altere-os somente se o domínio mudar
+5. Troque "SEU-DOMINIO.com.br" em robots.txt e sitemap.xml pelo domínio
    final e, se quiser, cadastre no Google Search Console enviando o
    /sitemap.xml.
 

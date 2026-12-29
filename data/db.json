@@ -34,7 +34,15 @@
       "active": 1
     }
   ],
-  "metrics": {},
+  "metrics": {
+    "2026-12-29": {
+      "day": "2026-12-29",
+      "pageViews": 2,
+      "whatsappClicks": 0,
+      "quoteRequests": 0,
+      "galleryViews": 0
+    }
+  },
   "nextReviewId": 1,
   "nextGalleryId": 5
 }
