@@ -10,6 +10,7 @@ var reduced=false; /* animações suaves são o pedido central do site */
 (function initLoader(){
   var loader=$("#loader");if(!loader)return;
   var shownAt=performance.now(),hidden=false;
+  var mobileLoader=window.matchMedia&&matchMedia("(max-width:760px)").matches;
   function hide(){
     if(hidden)return;hidden=true;
     loader.classList.add("done");
@@ -17,106 +18,16 @@ var reduced=false; /* animações suaves são o pedido central do site */
     setTimeout(function(){if(loader.parentNode)loader.parentNode.removeChild(loader);},750);
   }
   function schedule(){
-    var wait=Math.max(0,(reduced?350:1650)-(performance.now()-shownAt));
+    var wait=Math.max(0,(reduced?350:(mobileLoader?900:1650))-(performance.now()-shownAt));
     setTimeout(hide,wait);
   }
   if(document.readyState==="complete")schedule();
   else{addEventListener("load",schedule);setTimeout(schedule,1400);}
-  setTimeout(hide,2800); /* nunca trava o site */
+  setTimeout(hide,mobileLoader?1900:2800); /* nunca trava o site */
 })();
 
-/* clique: parafusinhos/porquinhas saindo rápido do ponto clicado.
-   Leve: poucos elementos, só transform/opacity, some em <0,8s. */
-function spawnBurst(x,y){
-  if(reduced)return;
-  var layer=$("#ripples");if(!layer||layer.childElementCount>70)return;
-  var kinds=["nut","bolt","dot","dot"];
-  for(var i=0;i<11;i++){
-    var p=document.createElement("span");
-    p.className="burst-piece burst-"+kinds[i%kinds.length];
-    var ang=(i/11)*Math.PI*2+Math.random()*.5;
-    var dist=44+Math.random()*72;
-    p.style.left=x+"px";p.style.top=y+"px";
-    p.style.setProperty("--bx",(Math.cos(ang)*dist).toFixed(1)+"px");
-    p.style.setProperty("--by",(Math.sin(ang)*dist-26).toFixed(1)+"px");
-    p.style.setProperty("--br",(Math.random()*540-270).toFixed(0)+"deg");
-    p.style.animationDelay=(Math.random()*40)+"ms";
-    layer.appendChild(p);
-    setTimeout(function(el){return function(){if(el.parentNode)el.parentNode.removeChild(el);};}(p),900);
-  }
-}
-
-/* ---------- água no fundo do site (referência: CodePen WBKOpW) ----------
-   Simulação de água WebGL própria (heightfield ping-pong, mesma técnica
-   do efeito de referência): o fundo escuro do site é a superfície, a
-   gota deforma/refrata esse fundo com brilho, em pé, 2D, de frente.
-   Só no BACKGROUND: clique/mouse no fundo do hero/contato dispara;
-   botões, chave 3D, cards, header e modais NÃO disparam nem recebem
-   o efeito (canvas fica atrás do conteúdo). Sem som. */
-(function initWater(){
-  var canvas=$("#water");if(!canvas)return;
-  var ctx=canvas.getContext("2d");if(!ctx)return;
-  var W=0,H=0,rings=[],raf=0,bgGrad=null;
-  function resize(){
-    var dpr=Math.min(devicePixelRatio||1,1.5);
-    W=innerWidth;H=innerHeight;
-    canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    bgGrad=ctx.createLinearGradient(0,0,W*.35,H);
-    bgGrad.addColorStop(0,"#141417");bgGrad.addColorStop(.55,"#0d0d10");bgGrad.addColorStop(1,"#09090b");
-    draw(performance.now());
-  }
-  function draw(now){
-    ctx.fillStyle=bgGrad;ctx.fillRect(0,0,W,H);
-    /* brilho vermelho/cinza do fundo, parado (sem piscar) */
-    var g=ctx.createRadialGradient(W*.88,-H*.12,0,W*.88,-H*.12,W*.62);
-    g.addColorStop(0,"rgba(225,6,0,.20)");g.addColorStop(1,"rgba(225,6,0,0)");
-    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-    g=ctx.createRadialGradient(-W*.08,H*1.08,0,-W*.08,H*1.08,W*.5);
-    g.addColorStop(0,"rgba(110,120,135,.14)");g.addColorStop(1,"rgba(110,120,135,0)");
-    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-    /* ondulação EM PÉ: círculos de frente pra tela, como gota caindo
-       numa parede de água (referência CodePen WBKOpW), só no fundo */
-    rings=rings.filter(function(r){
-      var p=(now-r.born)/r.dur;if(p<0)return true;if(p>=1)return false;
-      var ease=1-Math.pow(1-p,3),rad=4+r.max*ease;
-      ctx.beginPath();ctx.arc(r.x,r.y,rad,0,Math.PI*2);
-      ctx.strokeStyle="rgba(165,218,255,"+(r.a*Math.pow(1-p,1.4)).toFixed(3)+")";
-      ctx.lineWidth=2.2;ctx.stroke();
-      ctx.beginPath();ctx.arc(r.x,r.y,rad*.72,0,Math.PI*2);
-      ctx.strokeStyle="rgba(255,150,140,"+(r.a*.5*Math.pow(1-p,1.4)).toFixed(3)+")";
-      ctx.lineWidth=1.4;ctx.stroke();
-      return true;
-    });
-    if(rings.length)raf=requestAnimationFrame(draw);else raf=0;
-  }
-  function drop(x,y,strong){
-    if(reduced)return;
-    var now=performance.now(),n=strong?4:3;
-    for(var i=0;i<n;i++)rings.push({x:x,y:y,born:now+i*150,
-      dur:1500+i*220,max:(strong?175:120)+i*52,a:.62-i*.11});
-    if(rings.length>40)rings.splice(0,rings.length-40);
-    if(!raf)raf=requestAnimationFrame(draw);
-  }
-  resize();addEventListener("resize",resize);
-  function canDrop(e){
-    return e.target&&e.target.closest&&
-      !e.target.closest(".modal-backdrop,input,textarea,select");
-  }
-  document.addEventListener("pointerdown",function(e){
-    if(!canDrop(e))return;
-    drop(e.clientX,e.clientY,true);   /* água ondulando no fundo */
-    spawnBurst(e.clientX,e.clientY);   /* parafusinhos no clique */
-  },{passive:true});
-  /* gotinha ocasional no hero pra água parecer viva, sem exagero */
-  if(!reduced)setInterval(function(){
-    if(document.hidden)return;
-    var hero=$(".hero");if(!hero)return;
-    var r=hero.getBoundingClientRect();
-    if(r.bottom<0||r.top>innerHeight)return;
-    drop(W*(.15+Math.random()*.7),Math.max(110,Math.min(H-110,r.top+Math.random()*r.height)),false);
-  },9000);
-})();
+/* Clique sem efeito de parafusinhos/água (removido 29/12: dava lag).
+   O fundo continua vivo pelas camadas das seções, devagar. */
 
 /* ---------- scroll com vida: parallax suave (sem hijack da rodinha) ---------- */
 (function initParallax(){
@@ -462,7 +373,7 @@ $("#reviewForm").addEventListener("submit",function(e){
    28/12): boca em C nas duas pontas, prateada, cabo longo e liso.
    A rotação interativa (arrastar/inércia/retorno suave) fica no `rig`,
    separada do modelo. */
-(function initWrench(){
+function initWrench(){
   var canvas=$("#wrench3d"),stage=$("#stage");
   /* celular: sem elementos 3D (hero só com tipografia/botões, via CSS) */
   if(window.matchMedia&&matchMedia("(max-width:760px)").matches)return;
@@ -861,7 +772,17 @@ $("#reviewForm").addEventListener("submit",function(e){
     });
     renderer.render(scene,camera);
   })();
-})();
+}
+/* Three.js (590KB) só baixa no desktop; celular nem pede o arquivo */
+if(!(window.matchMedia&&matchMedia("(max-width:760px)").matches)){
+  if(window.THREE)initWrench();
+  else{
+    var threeScript=document.createElement("script");
+    threeScript.src="vendor/three.min.js";
+    threeScript.onload=initWrench;
+    document.head.appendChild(threeScript);
+  }
+}
 
 /* ---------- easter egg admin: 2 cliques na logo redondinha ----------
    1 clique = normal (início). 2 cliques rápidos: a logo dá flip tipo
@@ -925,7 +846,7 @@ $("#reviewForm").addEventListener("submit",function(e){
     var sec=document.getElementById(id);if(!sec)return;
     var layer=document.createElement("div");
     layer.className="living-layer"+(idx%2?" alt":"");layer.setAttribute("aria-hidden","true");
-    var dots=mobile?9:18;
+    var dots=mobile?5:18;
     for(var i=0;i<dots;i++){
       var d=document.createElement("span");
       var size=(4+Math.random()*7).toFixed(1);
@@ -940,7 +861,7 @@ $("#reviewForm").addEventListener("submit",function(e){
     }
     sets[id].forEach(function(f,j){
       var w=document.createElement("span");
-      w.className="floater"+(j>2?" hide-mobile":"")+(f[6]<8?" blur":"");
+      w.className="floater"+(j>1?" hide-mobile":"")+(f[6]<8?" blur":"");
       w.style.left=f[2];w.style.top=f[3];
       w.style.setProperty("--fl-a",f[4]);
       w.style.setProperty("--depth",f[6]);
@@ -979,10 +900,12 @@ $("#reviewForm").addEventListener("submit",function(e){
       o.layer.style.setProperty("--psy",(-p).toFixed(3));
     });
   }
-  addEventListener("scroll",function(){
-    if(!ticking){ticking=true;requestAnimationFrame(parallax);}
-  },{passive:true});
-  parallax();
+  if(!mobile){
+    addEventListener("scroll",function(){
+      if(!ticking){ticking=true;requestAnimationFrame(parallax);}
+    },{passive:true});
+    parallax();
+  }
   /* parallax de mouse (só desktop, leve) */
   if(!mobile&&matchMedia("(pointer:fine)").matches){
     layers.forEach(function(o){

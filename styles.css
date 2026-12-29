@@ -442,17 +442,6 @@ main{position:relative;z-index:2}
   animation:loaderBar 1.55s var(--ease) forwards}
 @keyframes loaderBar{to{width:100%}}
 
-/* --- ondinhas do clique, atrás do conteúdo --- */
-#ripples{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
-.ripple-ring{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;
-  border:2px solid rgba(170,220,255,.75);
-  box-shadow:0 0 18px rgba(90,180,255,.35),inset 0 0 14px rgba(90,180,255,.25);
-  animation:rippleOut 1.55s cubic-bezier(.16,.7,.3,1) forwards}
-@keyframes rippleOut{
-  0%{transform:scale(.4);opacity:.9}
-  70%{opacity:.38}
-  100%{transform:scale(calc(var(--ripple-size,160px)/14));opacity:0}}
-
 /* --- reveal estável: sem blur, sem salto --- */
 html.js .reveal{opacity:0;transform:translateY(38px);filter:none;
   transition:opacity .8s var(--ease),transform .8s var(--ease)}
@@ -544,22 +533,6 @@ html.js .reveal.in{opacity:1;transform:none}
   .card:hover,.diff:hover,.review-form-wrap:hover,.review-score:hover{transform:none}
 }
 
-
-/* --- clique: parafusinhos/porquinhas rápidos (camada visível) --- */
-#ripples{z-index:65}
-.burst-piece{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;pointer-events:none;
-  animation:burstOut .78s cubic-bezier(.16,.8,.36,1) forwards;will-change:transform,opacity}
-.burst-nut{background:linear-gradient(145deg,#e8edf3,#8b939e 55%,#4a5058);
-  clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);
-  box-shadow:inset 0 0 0 3px rgba(20,20,23,.55)}
-.burst-bolt{width:8px;height:22px;margin:-11px 0 0 -4px;border-radius:3px;
-  background:repeating-linear-gradient(180deg,#d7dde5 0 3px,#7d858f 3px 5px)}
-.burst-dot{width:10px;height:10px;border-radius:50%;
-  background:radial-gradient(circle at 35% 30%,#ffd9d4,var(--red2) 60%,var(--red-dark))}
-@keyframes burstOut{
-  0%{transform:translate(0,0) rotate(0) scale(1);opacity:1}
-  70%{opacity:1}
-  100%{transform:translate(var(--bx),calc(var(--by) + 54px)) rotate(var(--br)) scale(.55);opacity:0}}
 
 /* --- scroll com vida: parallax do hero + barra de progresso --- */
 :root{--py:0}
@@ -667,7 +640,37 @@ html.js .reveal.zoom{transform:translateY(16px) scale(.975)}
 .living-layer.alt::before{animation-duration:35s}
 @keyframes boia{from{transform:translateY(-6px) rotate(var(--rot,-8deg))}to{transform:translateY(7px) rotate(calc(var(--rot,-8deg) + 5deg))}}
 .floater{transition:transform 1.1s ease-out}
-.ripple-ring{animation-duration:2.2s}
-.burst-piece{animation-duration:1.05s}
 .loader-logo{animation-duration:3.4s}
 .loader-drop{animation-duration:2.4s}
+
+/* ===== 29/12 20:31: sem efeito de clique + celular leve =====
+   Parafusinhos e água ao clicar removidos (lag). Fundo vivo fica,
+   devagar. Celular: menos blur/animação pesada, toque maior. */
+html{-webkit-tap-highlight-color:transparent}
+body{touch-action:pan-y}
+@media(max-width:760px){
+  .topbar{backdrop-filter:blur(8px) saturate(1.2);-webkit-backdrop-filter:blur(8px) saturate(1.2)}
+  .nav{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .btn-ghost,.btn-outline{backdrop-filter:none;-webkit-backdrop-filter:none}
+  .orb{filter:blur(46px);animation:none}
+  .grain{display:none}
+  .living-layer::before{animation-duration:44s}
+  .living-layer.alt::before{animation-duration:52s}
+  .floater{transition:none}
+  .floater.blur{filter:none}
+  .chip{animation:none}
+  .btn{min-height:52px;padding:15px 26px}
+  .btn-lg{min-height:58px}
+  .nav a:not(.btn){min-height:52px;display:flex;align-items:center}
+  .menu-toggle{width:50px;height:50px}
+  .floating-wa{width:60px;height:60px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom))}
+  .rating button{min-width:52px;min-height:52px}
+  .modal-close,.modal-nav{min-width:48px;min-height:48px}
+  .section{padding:64px 0}
+  .hero-inner{padding:112px 0 116px}
+  .hero h1{font-size:clamp(2.55rem,12vw,3.4rem)}
+  .lead{font-size:1.02rem}
+  .loader-bar span{animation-duration:.85s}
+  html.js .reveal{transform:translateY(18px);transition-duration:.85s}
+  html.js .reveal.from-left,html.js .reveal.from-right{transform:translateY(18px)}
+}
