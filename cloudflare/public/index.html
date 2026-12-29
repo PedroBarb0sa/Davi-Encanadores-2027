@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Davi Encanadores — Hidráulica &amp; Aquecimento</title>
+<meta name="description" content="Davi Encanadores — serviços hidráulicos, aquecedores, desentupimento e reparos em Florianópolis e região. Atendimento 24 horas e orçamento rápido pelo WhatsApp.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Davi Encanadores | Hidráulica &amp; Aquecimento">
+<meta property="og:description" content="Atendimento 24h em Florianópolis e região. Resolva seu problema hidráulico com quem entende do assunto.">
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Plumber","name":"Davi Encanadores","telephone":"+55 48 8401-7604","areaServed":"Florianópolis e proximidades","availableLanguage":"pt-BR","openingHours":"Mo-Su 00:00-23:59","sameAs":["https://www.instagram.com/daviencanadores"]}
+</script>
+</head>
+<body>
+<canvas id="water" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="topbar" id="topbar">
+  <a class="brand" href="#inicio">
+    <span class="brand-mark"><img src="assets/logo.png" alt="Logo Davi Encanadores" onerror="this.remove()"></span>
+    <span class="brand-txt"><strong>Davi Encanadores</strong><small>HIDRÁULICA &amp; AQUECIMENTO</small></span>
+  </a>
+  <span class="place">FLORIANÓPOLIS / SC</span>
+  <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  <nav class="nav" id="nav">
+    <a href="#inicio">Início</a><a href="#servicos">Serviços</a><a href="#diferenciais">Diferenciais</a>
+    <a href="#galeria">Galeria</a><a href="#avaliacoes">Avaliações</a><a href="#contato">Contato</a>
+    <a class="btn btn-red btn-sm" target="_blank" rel="noreferrer" href="https://api.whatsapp.com/send?phone=554884017604&amp;text=Ol%C3%A1%2C%20Davi%21%20Vim%20pelo%20site%20Davi%20Encanadores%20e%20gostaria%20de%20realizar%20um%20or%C3%A7amento.">Entrar em contato <span aria-hidden="true">→</span></a>
+  </nav>
+</header>
+
+<main>
+<!-- HERO -->
+<section class="hero" id="inicio">
+  <div class="hero-bg" aria-hidden="true">
+    <div class="pipe pipe-a"></div><div class="pipe pipe-b"></div>
+    <div class="orb orb-red"></div><div class="orb orb-gray"></div>
+    <div class="hero-grid"></div>
+  </div>
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <div class="kicker reveal"><span class="dot-live"></span> DAVI ENCANADORES / FLORIANÓPOLIS</div>
+      <div class="hero-meta reveal"><span>HIDRÁULICA &amp; AQUECIMENTO DESDE 2014</span><span class="meta-star">★ 4.9 GOOGLE</span></div>
+      <h1 class="reveal">Davi<br><em>Encanadores</em></h1>
+      <p class="lead reveal">Reparos, instalações e manutenção hidráulica com olhar técnico, resposta rápida e acabamento que não pede desculpa.</p>
+      <div class="hero-actions reveal">
+        <a class="btn btn-red btn-lg magnetic" target="_blank" rel="noreferrer" href="https://api.whatsapp.com/send?phone=554884017604&amp;text=Ol%C3%A1%2C%20Davi%21%20Vim%20pelo%20site%20Davi%20Encanadores%20e%20gostaria%20de%20realizar%20um%20or%C3%A7amento.">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z"/></svg>
+          Entrar em contato
+        </a>
+        <a class="btn btn-ghost btn-lg magnetic" href="#servicos">Ver serviços <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="hero-foot reveal"><span class="badge-24">24H</span><span class="foot-line"></span><span>FLORIANÓPOLIS · SC · E REGIÃO</span></div>
+    </div>
+
+    <div class="hero-visual reveal">
+      <div class="stage" id="stage">
+        <canvas id="wrench3d" aria-label="Chave de boca dupla 3D interativa. Arraste para girar."></canvas>
+        <div class="wrench-fallback" aria-hidden="true">🔧</div>
+        <div class="stage-shadow"></div>
+        <div class="chip chip-a"><b>PRECISÃO</b><span>serviço que permanece</span></div>
+        <div class="chip chip-b"><b>24H</b><span>dia e noite</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="wave" aria-hidden="true">
+    <svg viewBox="0 0 1440 180" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="waveRed" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ff2a1f" stop-opacity=".85"/>
+          <stop offset=".55" stop-color="#e10600" stop-opacity=".55"/>
+          <stop offset="1" stop-color="#a30400" stop-opacity=".18"/>
+        </linearGradient>
+        <linearGradient id="waveCement" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#55555c"/>
+          <stop offset=".45" stop-color="#424247"/>
+          <stop offset="1" stop-color="#424247"/>
+        </linearGradient>
+        <linearGradient id="waveGlow" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#ff2a1f" stop-opacity="0"/>
+          <stop offset=".5" stop-color="#ff6a5e" stop-opacity=".9"/>
+          <stop offset="1" stop-color="#ff2a1f" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <path class="wave-back" fill="url(#waveRed)" d="M0,92 C220,168 460,18 720,74 C980,130 1200,34 1440,96 L1440,180 L0,180 Z"/>
+      <path class="wave-mid" d="M0,122 C260,58 520,158 780,104 C1040,50 1240,132 1440,86 L1440,180 L0,180 Z"/>
+      <path class="wave-front" fill="url(#waveCement)" d="M0,140 C280,84 540,172 800,122 C1060,72 1250,146 1440,108 L1440,180 L0,180 Z"/>
+      <path class="wave-line" fill="none" stroke="url(#waveGlow)" stroke-width="3" d="M0,140 C280,84 540,172 800,122 C1060,72 1250,146 1440,108"/>
+    </svg>
+  </div>
+</section>
+
+<!-- SERVIÇOS -->
+<section class="section services" id="servicos">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div><label class="label">O QUE FAZEMOS</label><h2>Problema resolvido.<br><em>Acabamento respeitado.</em></h2></div>
+      <p>Do primeiro diagnóstico à última vedação, cada serviço é executado para funcionar — e continuar funcionando.</p>
+    </div>
+    <div class="service-grid">
+      <article class="card tilt reveal">
+        <div class="card-top"><span class="card-num">01</span><span class="card-icon">💧</span></div>
+        <h3>Aquecedores e chuveiros</h3>
+        <p>Instalação, manutenção e ajuste para água quente com segurança e acabamento limpo.</p>
+        <ul><li>Gás e elétricos</li><li>Chuveiros premium</li><li>Manutenção preventiva</li></ul>
+        <a class="btn btn-outline" target="_blank" rel="noreferrer" href="https://api.whatsapp.com/send?phone=554884017604&amp;text=Ol%C3%A1%2C%20Davi%21%20Vim%20pelo%20site%20Davi%20Encanadores%20e%20tenho%20interesse%20em%20aquecedores%20e%20chuveiros.">Quero este serviço →</a>
+      </article>
+      <article class="card card-dark tilt reveal">
+        <div class="card-top"><span class="card-num">02</span><span class="card-icon">🔧</span></div>
+        <h3>Vasos e desentupimento</h3>
+        <p>Diagnóstico preciso e execução profissional para recuperar o funcionamento sem improviso.</p>
+        <ul><li>Instalação de vasos</li><li>Redes de esgoto</li><li>Diagnóstico por câmera</li></ul>
+        <a class="btn btn-red" target="_blank" rel="noreferrer" href="https://api.whatsapp.com/send?phone=554884017604&amp;text=Ol%C3%A1%2C%20Davi%21%20Vim%20pelo%20site%20Davi%20Encanadores%20e%20tenho%20interesse%20em%20vasos%20e%20desentupimento.">Quero este serviço →</a>
+      </article>
+      <article class="card tilt reveal">
+        <div class="card-top"><span class="card-num">03</span><span class="card-icon">🛡️</span></div>
+        <h3>Reparos hidráulicos</h3>
+        <p>Caça-vazamentos, tubulações e manutenção predial resolvidos na origem.</p>
+        <ul><li>Caça-vazamentos</li><li>Troca de tubulações</li><li>Manutenção predial</li></ul>
+        <a class="btn btn-outline" target="_blank" rel="noreferrer" href="https://api.whatsapp.com/send?phone=554884017604&amp;text=Ol%C3%A1%2C%20Davi%21%20Vim%20pelo%20site%20Davi%20Encanadores%20e%20tenho%20interesse%20em%20reparos%20hidr%C3%A1ulicos.">Quero este serviço →</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- DIFERENCIAIS -->
+<section class="section diffs" id="diferenciais">
+  <div class="wrap">
+    <div class="section-head centered reveal">
+      <label class="label">POR QUE DAVI</label>
+      <h2>Não é só consertar.<br><em>É fazer direito.</em></h2>
+    </div>
+    <div class="diff-grid">
+      <article class="diff reveal"><span class="diff-icon">🕐</span><div><h3>Atendimento 24h</h3><p>Emergências não esperam — nossa equipe atende dia e noite, inclusive finais de semana.</p></div></article>
+      <article class="diff reveal"><span class="diff-icon">🛡️</span><div><h3>Garantia de qualidade</h3><p>Materiais certificados, técnica reconhecida e garantia em todos os serviços.</p></div></article>
+      <article class="diff reveal"><span class="diff-icon">📍</span><div><h3>Florianópolis e região</h3><p>Deslocamento ágil para Florianópolis e proximidades, com atendimento organizado.</p></div></article>
+      <article class="diff reveal"><span class="diff-icon">🏆</span><div><h3>Profissionais qualificados</h3><p>Experiência de campo e atendimento humano em cada visita.</p></div></article>
+    </div>
+  </div>
+</section>
+
+<!-- GALERIA -->
+<section class="section gallery-sec" id="galeria">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div><label class="label">TRABALHO DE CAMPO</label><h2>Alguns serviços.<br><em>Todos reais.</em></h2></div>
+      <p>Uma seleção de instalações e reparos feitos em Florianópolis e região.</p>
+    </div>
+    <div class="gallery" id="gallery"></div>
+    <div class="gallery-more"><button class="btn btn-outline" id="galleryToggle" type="button" hidden aria-expanded="false">+ Ver todas as fotos</button></div>
+  </div>
+</section>
+
+<!-- AVALIAÇÕES -->
+<section class="section reviews" id="avaliacoes">
+  <div class="wrap">
+    <div class="section-head centered reveal">
+      <label class="label">QUEM JÁ CHAMOU</label>
+      <h2>A confiança aparece<br>no resultado.</h2>
+      <p>Deixe sua nota em estrelas. Comentários ficam somente nas avaliações do Google.</p>
+    </div>
+    <div class="review-layout reveal">
+      <div class="review-score">
+        <strong data-count="4.9">0,0</strong>
+        <div class="stars">★★★★★</div>
+        <span>Avaliação média informada no Google</span>
+        <small>Atendimento hidráulico em Florianópolis e proximidades.</small>
+      </div>
+      <div class="review-form-wrap">
+        <h3>Avalie nosso atendimento</h3>
+        <p>Escolha uma nota de 1 a 5 estrelas.</p>
+        <form id="reviewForm" novalidate>
+          <label class="field">Nome público
+            <input id="reviewName" type="text" maxlength="80" required autocomplete="name" placeholder="Seu nome">
+          </label>
+          <div class="field"><span>Nota</span>
+            <div class="rating" id="rating" role="radiogroup" aria-label="Nota em estrelas">
+              <button type="button" data-v="1" aria-label="1 estrela">★</button>
+              <button type="button" data-v="2" aria-label="2 estrelas">★</button>
+              <button type="button" data-v="3" aria-label="3 estrelas">★</button>
+              <button type="button" data-v="4" aria-label="4 estrelas">★</button>
+              <button type="button" data-v="5" aria-label="5 estrelas">★</button>
+            </div>
+          </div>
+          <button class="btn btn-red btn-lg" type="submit" id="reviewSubmit">Enviar avaliação ↗</button>
+          <small class="feedback" id="reviewFeedback" role="status"></small>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTATO -->
+<section class="contact" id="contato">
+  <div class="contact-bg" aria-hidden="true"><div class="orb orb-red"></div><div class="pipe pipe-c"></div></div>
+  <div class="wrap contact-inner">
+    <div class="reveal">
+      <label class="label label-light">VAMOS RESOLVER</label>
+      <h2>Tem um problema?<br><em>Chama o Davi.</em></h2>
+      <p>Orçamento sem compromisso, resposta rápida e serviço feito para durar.</p>
+      <a class="btn btn-red btn-lg magnetic" target="_blank" rel="noreferrer" href="https://api.whatsapp.com/send?phone=554884017604&amp;text=Ol%C3%A1%2C%20Davi%21%20Vim%20pelo%20site%20Davi%20Encanadores%20e%20gostaria%20de%20realizar%20um%20or%C3%A7amento.">Abrir conversa no WhatsApp ↗</a>
+    </div>
+    <div class="contact-info reveal">
+      <a class="info-card" href="tel:+554884017604"><small>TELEFONE / WHATSAPP</small><strong>📞 (48) 8401-7604</strong></a>
+      <a class="info-card" href="https://www.instagram.com/daviencanadores" target="_blank" rel="noreferrer"><small>INSTAGRAM</small><strong>◎ @daviencanadores</strong></a>
+      <button class="info-card" type="button" id="areasBtn" aria-haspopup="dialog"><small>ATENDIMENTO</small><strong>📍 Florianópolis e proximidades ⌄</strong></button>
+      <div class="info-card"><small>DISPONIBILIDADE</small><strong>🕐 24 horas · 7 dias</strong></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <a class="brand" href="#inicio">
+    <span class="brand-mark"><img src="assets/logo.png" alt="" onerror="this.remove()"></span>
+    <span class="brand-txt"><strong>Davi Encanadores</strong></span>
+  </a>
+  <span>© 2026 Davi Encanadores. Todos os direitos reservados.</span>
+</footer>
+
+<a class="floating-wa" target="_blank" rel="noreferrer" aria-label="Chamar no WhatsApp"
+   href="https://api.whatsapp.com/send?phone=554884017604&amp;text=Ol%C3%A1%2C%20Davi%21%20Vim%20pelo%20site%20Davi%20Encanadores%20e%20gostaria%20de%20realizar%20um%20or%C3%A7amento.">
+  <svg viewBox="0 0 24 24" width="27" height="27" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z"/></svg>
+  <span class="wa-ping"></span>
+</a>
+
+<!-- Modal galeria -->
+<div class="modal-backdrop" id="workModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Detalhes do serviço">
+    <button class="modal-close" data-close aria-label="Fechar detalhes">✕</button>
+    <button class="modal-nav prev" id="workPrev" aria-label="Imagem anterior">‹</button>
+    <img id="workImg" alt="">
+    <button class="modal-nav next" id="workNext" aria-label="Próxima imagem">›</button>
+    <div class="modal-txt"><label id="workCount"></label><h3 id="workTitle"></h3><p id="workDesc"></p><a class="btn btn-red modal-wa" id="workWhats" target="_blank" rel="noreferrer" href="#">Tenho interesse neste serviço →</a></div>
+  </div>
+</div>
+
+<!-- Modal áreas -->
+<div class="modal-backdrop" id="areasModal" hidden>
+  <div class="modal modal-areas" role="dialog" aria-modal="true" aria-labelledby="areasTitle">
+    <button class="modal-close" data-close aria-label="Fechar áreas atendidas">✕</button>
+    <div class="areas-kicker">📍 ATENDIMENTO</div>
+    <h2 id="areasTitle">Florianópolis e proximidades</h2>
+    <p>Davi Encanadores atende Florianópolis e as seguintes áreas:</p>
+    <div class="areas-list" id="areasList"></div>
+    <button class="btn btn-outline areas-toggle" id="areasToggle" type="button" aria-expanded="false">+ Ver todas as regiões</button>
+  </div>
+</div>
+
+
+<!-- Modal login admin (easter egg: 2 cliques na logo) -->
+<div class="modal-backdrop" id="adminModal" hidden>
+  <div class="modal modal-admin" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+    <button class="modal-close" data-close aria-label="Fechar login">✕</button>
+    <img class="admin-logo" src="assets/logo.png" alt="">
+    <h2 id="adminTitle">Painel administrativo</h2>
+    <p>Entre com as credenciais de administrador.</p>
+    <form id="adminLoginForm">
+      <label class="field">Usuário
+        <input id="adminEmail" type="text" autocomplete="username" required placeholder="Usuário admin">
+      </label>
+      <label class="field">Senha
+        <input id="adminPassword" type="password" autocomplete="current-password" required placeholder="••••••••">
+      </label>
+      <button class="btn btn-red btn-lg admin-submit" type="submit" id="adminLoginBtn">Entrar no painel →</button>
+      <small class="feedback" id="adminFeedback" role="status"></small>
+    </form>
+  </div>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

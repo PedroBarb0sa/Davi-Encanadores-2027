@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel — Davi Encanadores</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+<main class="shell">
+  <section id="loginView" class="card login" hidden>
+    <img class="logo" src="/assets/logo.png" alt="Davi Encanadores">
+    <h1>Painel administrativo</h1>
+    <p>Entre com o e-mail e senha de administrador para gerenciar avaliações, fotos e métricas.</p>
+    <form id="loginForm">
+      <label>Usuário<input type="text" id="loginEmail" autocomplete="username" required placeholder="Usuário admin"></label>
+      <label>Senha<input type="password" id="loginPassword" autocomplete="current-password" required></label>
+      <button class="btn btn-red" type="submit" id="loginBtn">Entrar no painel</button>
+      <small class="feedback err" id="loginFeedback" role="status"></small>
+    </form>
+    <a class="back" href="/">← Voltar para o site</a>
+  </section>
+
+  <section id="panelView" hidden>
+    <header class="top">
+      <div>
+        <a class="back" href="/">← Site público</a>
+        <h1>Administração</h1>
+        <p>Dados restritos ao administrador. <span class="live"><span class="live-dot"></span>Tempo real</span> <small id="liveStamp"></small></p>
+      </div>
+      <button class="btn btn-ghost" id="logoutBtn">Sair</button>
+    </header>
+    <p class="feedback ok" id="feedback" role="status"></p>
+
+    <div class="metrics">
+      <article><strong id="mViews">0</strong><span>Visitas hoje</span></article>
+      <article><strong id="mWhats">0</strong><span>Cliques no WhatsApp</span></article>
+      <article><strong id="mQuotes">0</strong><span>Solicitações de orçamento</span></article>
+      <article><strong id="mGallery">0</strong><span>Visualizações da galeria</span></article>
+    </div>
+
+
+    <div class="metrics metrics-reviews">
+      <article><strong id="mReviewsTotal">0</strong><span>Avaliações feitas (total)</span></article>
+      <article><strong id="mReviewsAvg">0,0 ★</strong><span>Média das aprovadas</span></article>
+      <article><strong id="mPending">0</strong><span>Aguardando aprovação</span></article>
+      <article><strong id="mViewsTotal">0</strong><span>Acessos ao site (total)</span></article>
+    </div>
+
+    <section class="card">
+      <h2>Avaliações <small>(só estrelas, sem comentário)</small></h2>
+      <div id="reviewsList"><p class="muted">Carregando…</p></div>
+    </section>
+
+    <section class="card">
+      <h2>Galeria de fotos</h2>
+      <p class="muted">A numeração das fotos é automática (01, 02, 03…). Envie fotos do celular/computador (JPG, PNG ou WEBP, até 5 MB), edite título e descrição ou troque a foto. Remover desativa a foto na landing pública. Só o administrador logado consegue alterar.</p>
+      <div id="galleryList"></div>
+      <form id="addGalleryForm" class="add-form">
+        <h3>Adicionar foto</h3>
+        <label>Foto do aparelho<input type="file" id="newFile" accept="image/jpeg,image/png,image/webp"></label>
+        <label>Ou URL da foto<input id="newSrc" placeholder="assets/trabalho-5.jpg ou https://…"></label>
+        <label>Título (pré-nomes editáveis)<input id="newTitle" list="titleSuggestions" required minlength="2" placeholder="Ex.: Instalação de Aquecedor"></label>
+        <datalist id="titleSuggestions"><option value="Instalação de Aquecedor"></option><option value="Manutenção Hidráulica"></option><option value="Reparo Hidráulico Externo"></option><option value="Reparo de Ralo"></option><option value="Desentupimento"></option><option value="Instalação de Vaso Sanitário"></option><option value="Caça-Vazamentos"></option><option value="Troca de Tubulação"></option></datalist>
+        <label>Descrição<textarea id="newDesc" rows="2"></textarea></label>
+        <button class="btn btn-red" type="submit">Adicionar à galeria</button>
+      </form>
+    </section>
+  </section>
+</main>
+<script src="/admin.js"></script>
+</body>
+</html>
