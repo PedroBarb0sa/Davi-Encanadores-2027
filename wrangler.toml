@@ -1,8 +1,35 @@
-name = "davi-encanadores-2027"
-main = "cloudflare/worker.js"
-compatibility_date = "2026-12-29"
+# Davi Encanadores — Cloudflare Workers (plano GRÁTIS, sem mensalidade)
+# Deploy pelo GitHub (Workers Builds):
+#   Build command:  node scripts/build-cloudflare.mjs
+#   Deploy command: npx wrangler deploy
+# Passo a passo completo: README-CLOUDFLARE.md
+name = "davi-encanadores-2028"
+main = "src/worker.js"
+compatibility_date = "2025-01-01"
 
+# Arquivos estáticos do site (gerados em dist/ pelo build)
 [assets]
-directory = "./cloudflare/public"
+directory = "./dist"
 binding = "ASSETS"
-not_found_handling = "single-page-application"
+run_worker_first = ["/api/*", "/admin", "/admin/*", "/healthz", "/assets/uploads/*"]
+
+[vars]
+ADMIN_USER = "DaviENC232"
+# ADMIN_PASSWORD NÃO vai aqui: é secret no painel do Cloudflare
+# (Worker > Settings > Variables and Secrets > Add > Secret).
+
+# Banco grátis (avaliações, galeria, métricas).
+# Criar em: Storage & Databases > D1 > Create > nome: davi-encanadores-db
+# Depois colar o database_id que o painel mostrar:
+[[d1_databases]]
+binding = "DB"
+database_name = "davi-encanadores-db"
+database_id = "6e1002a4-0aa0-4dda-a9ff-e28e65591bf7"
+migrations_dir = "migrations"
+
+# Fotos do painel (KV grátis, sem cartão — R2 pede cartão, por isso KV).
+# Criar em: Storage & Databases > KV > Create namespace > nome: davi-encanadores-fotos
+# Depois colar o id que o painel mostrar:
+[[kv_namespaces]]
+binding = "PHOTOS"
+id = "2afc0d49a2564db8986af91de74e3ea2"
