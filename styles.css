@@ -289,11 +289,7 @@ footer{position:relative;z-index:1;display:flex;align-items:center;justify-conte
   .hero h1{font-size:2.9rem}
   .chip{padding:9px 13px}.chip span{display:none}
 }
-@media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
-  html{scroll-behavior:auto}
-  html.js .reveal{opacity:1;transform:none;filter:none}
-}
+/* animações suaves são parte do pedido: reduced-motion não desliga o site */
 
 @media(max-width:760px){
   .pipe-a{display:none}
@@ -547,11 +543,7 @@ html.js .reveal.in{opacity:1;transform:none}
   .loader-logo{width:88px;height:88px}
   .card:hover,.diff:hover,.review-form-wrap:hover,.review-score:hover{transform:none}
 }
-@media(prefers-reduced-motion:reduce){
-  #loader{animation:none}
-  .loader-bar span{animation-duration:.2s}
-  .ripple-ring{display:none}
-}
+
 
 /* --- clique: parafusinhos/porquinhas rápidos (camada visível) --- */
 #ripples{z-index:65}
@@ -580,10 +572,7 @@ html.js .reveal.in{opacity:1;transform:none}
 .hero .orb-red{margin-top:calc(var(--py)*.14px)}
 .hero .pipe-a{margin-top:calc(var(--py)*-.08px)}
 @media(max-width:760px){.hero-visual{transform:none}}
-@media(prefers-reduced-motion:reduce){
-  .hero-copy,.hero-visual,.wave svg{transform:none}
-  .burst-piece{display:none}
-}
+
 
 /* ===== 29/12 noite: fundo vivo =====
    Camadas por seção (atrás do conteúdo, sem bloquear clique),
@@ -645,7 +634,40 @@ html.js .reveal.in{opacity:1;transform:none}
   .floater.hide-mobile{display:none}
   .floater{opacity:calc(var(--fl-a,.2)*.75)}
 }
-@media(prefers-reduced-motion:reduce){
-  .living-layer::before,.bg-dot,.floater-inner{animation:none!important}
-  .bg-dot{display:none}
-}
+
+
+
+/* ===== 29/12 19:45: correções do teste do Pedro =====
+   Sem quicar/vibrar: fora parallax de margem/transform do hero,
+   fora anel pulsante do WhatsApp, fundo vivo mais visível. */
+html{scroll-behavior:smooth}
+section[id]{scroll-margin-top:104px}
+.hero-copy,.hero-visual,.wave svg{transform:none}
+.hero .orb-red,.hero .pipe-a{margin-top:0}
+.wa-ping{display:none}
+.floating-wa{animation:none}
+.floating-wa:hover{transform:scale(1.07)}
+.dot-live{animation:none}
+.floater{opacity:calc(var(--fl-a,.2)*1.6);transition:transform .7s ease-out}
+.living-layer.paused::before,.living-layer.paused .bg-dot,.living-layer.paused .floater-inner{animation-play-state:running}
+.tilt,.gallery-item{transition:box-shadow .4s var(--ease),border-color .4s}
+
+/* ===== 29/12 19:52: tudo simples e DEVAGAR ===== */
+html.js .reveal{transform:translateY(26px);transition:opacity 1.15s var(--ease),transform 1.15s var(--ease)}
+html.js .reveal.from-left{transform:translateX(-30px)}
+html.js .reveal.from-right{transform:translateX(30px)}
+html.js .reveal.zoom{transform:translateY(16px) scale(.975)}
+.reveal.settled{transition:opacity 1.15s var(--ease),transform 1.15s var(--ease)!important}
+.chip{animation-duration:10.5s}
+@keyframes chipFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.orb{animation-duration:34s}
+.wrench-fallback{animation-duration:9s}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-9px) rotate(1.2deg)}}
+.living-layer::before{animation-duration:29s}
+.living-layer.alt::before{animation-duration:35s}
+@keyframes boia{from{transform:translateY(-6px) rotate(var(--rot,-8deg))}to{transform:translateY(7px) rotate(calc(var(--rot,-8deg) + 5deg))}}
+.floater{transition:transform 1.1s ease-out}
+.ripple-ring{animation-duration:2.2s}
+.burst-piece{animation-duration:1.05s}
+.loader-logo{animation-duration:3.4s}
+.loader-drop{animation-duration:2.4s}

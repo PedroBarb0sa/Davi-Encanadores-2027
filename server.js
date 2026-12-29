@@ -32,6 +32,8 @@ function checkAdminLogin(user, password) {
   return crypto.timingSafeEqual(derived, Buffer.from(ADMIN_PASS_HASH, "hex"));
 }
 const DB_FILE = process.env.DB_FILE || path.join(ROOT, "data", "db.json");
+/* Fotos do painel: em produção aponte pro disco persistente (UPLOADS_DIR). */
+const UPLOADS_DIR = process.env.UPLOADS_DIR || path.join(ROOT, "assets", "uploads");
 
 const seedGallery = [
   { id: 1, src: "/assets/trabalho-1.jpg", title: "Reparo Hidráulico Externo", description: "Execução de reparo hidráulico externo em área residencial, com escavação e instalação cuidadosa.", sortOrder: 1, active: 1 },
@@ -70,7 +72,7 @@ function safeEqual(a, b) {
 }
 
 const MIME = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".txt": "text/plain; charset=utf-8", ".xml": "application/xml" };
-const BLOCKED = [/^\/data\//, /^\/sistema-original\//, /^\/server\.js$/, /^\/package\.json$/, /^\/\.env/];
+const BLOCKED = [/^\/data\//, /^\/sistema-original\//, /^\/server\.js$/, /^\/package\.json$/, /^\/\.env/, /^\/(render\.yaml|railway\.json|fly\.toml|Dockerfile|Procfile|README[^/]*)$/];
 
 function send(res, code, body, type = "application/json; charset=utf-8", extra = {}) {
   res.writeHead(code, { "Content-Type": type, "X-Content-Type-Options": "nosniff", ...extra });
@@ -121,6 +123,7 @@ const server = http.createServer(async (req, res) => {
   const p = decodeURIComponent(url.pathname);
 
   /* ---------- API pública ---------- */
+  if (p === "/healthz") return send(res, 200, { ok: true });
   if (p === "/api/reviews" && req.method === "GET") {
     return send(res, 200, db.reviews.filter((r) => r.status === "approved"));
   }
@@ -219,7 +222,7 @@ const server = http.createServer(async (req, res) => {
       if (!magicOk) return send(res, 400, { error: "Arquivo não é uma imagem válida." });
       const ext = m[1] === "jpeg" ? "jpg" : m[1];
       const name = `foto-${Date.now()}-${crypto.randomBytes(4).toString("hex")}.${ext}`;
-      const dir = path.join(ROOT, "assets", "uploads");
+      const dir = UPLOADS_DIR;
       fs.mkdirSync(dir, { recursive: true });
       fs.writeFileSync(path.join(dir, name), buf);
       const src = `/assets/uploads/${name}`;
@@ -268,8 +271,10 @@ const server = http.createServer(async (req, res) => {
   let file = p === "/" ? "/index.html" : p;
   if (p === "/admin" || p === "/admin/avaliacoes") file = "/admin.html";
   if (BLOCKED.some((re) => re.test(file))) return send(res, 404, "Não encontrado", "text/plain; charset=utf-8");
-  const full = path.normalize(path.join(ROOT, file));
-  if (!full.startsWith(ROOT) || !fs.existsSync(full) || fs.statSync(full).isDirectory())
+  let full = path.normalize(path.join(ROOT, file));
+  if (file.startsWith("/assets/uploads/"))
+    full = path.normalize(path.join(UPLOADS_DIR, path.basename(file)));
+  if ((!full.startsWith(ROOT) && !full.startsWith(path.normalize(UPLOADS_DIR))) || !fs.existsSync(full) || fs.statSync(full).isDirectory())
     return send(res, 404, "Página não encontrada. Voltar: /", "text/plain; charset=utf-8");
   const type = MIME[path.extname(full).toLowerCase()] || "application/octet-stream";
   const cache = file.startsWith("/assets/") || file.startsWith("/vendor/")
@@ -277,7 +282,7 @@ const server = http.createServer(async (req, res) => {
   return send(res, 200, fs.readFileSync(full), type, { "Cache-Control": cache });
 });
 
-server.listen(PORT, () => {
+server.listen(PORT, "0.0.0.0", () => {
   console.log(`Davi Encanadores rodando em http://localhost:${PORT}`);
   console.log(`Painel admin: http://localhost:${PORT}/admin/avaliacoes`);
   if ((ADMIN_EMAIL && !ADMIN_PASSWORD) || (!ADMIN_EMAIL && ADMIN_PASSWORD))

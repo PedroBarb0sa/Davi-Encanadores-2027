@@ -2,7 +2,7 @@
 "use strict";
 var $=function(s,c){return (c||document).querySelector(s)};
 var $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
-var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var reduced=false; /* animações suaves são o pedido central do site */
 
 /* ---------- tela de carregamento (boas-vindas, 1,5–2s) ----------
    Some suave revelando o site. Trava de segurança: some sozinha
@@ -115,7 +115,7 @@ function spawnBurst(x,y){
     var r=hero.getBoundingClientRect();
     if(r.bottom<0||r.top>innerHeight)return;
     drop(W*(.15+Math.random()*.7),Math.max(110,Math.min(H-110,r.top+Math.random()*r.height)),false);
-  },5200);
+  },9000);
 })();
 
 /* ---------- scroll com vida: parallax suave (sem hijack da rodinha) ---------- */
@@ -124,8 +124,6 @@ function spawnBurst(x,y){
   var ticking=false;
   function update(){
     ticking=false;
-    var y=Math.min(scrollY,1100);
-    document.documentElement.style.setProperty("--py",y.toFixed(1));
     var bar=$("#scrollProgress");
     if(bar){
       var max=document.documentElement.scrollHeight-innerHeight;
@@ -161,6 +159,16 @@ toggle.addEventListener("click",function(){
 $$("#nav a").forEach(function(a){a.addEventListener("click",function(){
   nav.classList.remove("open");toggle.classList.remove("open");
 });});
+/* menu/âncoras: desliza suave até a seção, compensando o header fixo */
+document.addEventListener("click",function(e){
+  var a=e.target.closest('a[href^="#"]');if(!a)return;
+  var id=a.getAttribute("href");if(id.length<2)return;
+  var target=document.querySelector(id);if(!target)return;
+  e.preventDefault();
+  var y=target.getBoundingClientRect().top+window.scrollY-96;
+  window.scrollTo({top:Math.max(0,y),behavior:"smooth"});
+  history.replaceState(null,"",id);
+});
 
 /* ---------- reveal on scroll: letras, cards e seções surgindo ---------- */
 (function(){
@@ -177,7 +185,7 @@ $$("#nav a").forEach(function(a){a.addEventListener("click",function(){
   $$(".hero-copy,.service-grid,.diff-grid,.gallery,.contact-info").forEach(function(group){
     Array.prototype.forEach.call(group.children,function(el,i){
       if(el.classList&&el.classList.contains("reveal"))
-        el.style.transitionDelay=Math.min(i*0.08,0.4)+"s";
+        el.style.transitionDelay=Math.min(i*0.12,0.6)+"s";
     });
   });
 })();
@@ -197,7 +205,7 @@ function revealNow(el){
        sem piscar nem pular (nada de transition:none permanente) */
     el.classList.remove("reveal","in","from-left","from-right","zoom","settled");
     el.style.transitionDelay="";
-  },980+delay);
+  },1400+delay);
 }
 function observeReveal(el){
   if(!io){el.classList.remove("reveal","from-left","from-right","zoom");return;}
@@ -250,33 +258,27 @@ api("/api/reviews").then(function(list){
 /* ---------- hover rico: tilt 3D suave + brilho que segue o mouse ---------- */
 if(!reduced&&matchMedia("(hover:hover)").matches){
   $$(".tilt,.diff,.info-card,.review-score,.review-form-wrap").forEach(function(card){
-    var raf=0,tx=0,ty=0;
+    var raf=0,tx=0,ty=0,cx=0,cy=0,inside=false;
+    function tiltLoop(){
+      cx+=(tx-cx)*.16;cy+=(ty-cy)*.16;
+      if(Math.abs(tx-cx)>.01||Math.abs(ty-cy)>.01||inside){
+        card.style.transform="perspective(950px) rotateY("+cx.toFixed(2)+"deg) rotateX("+cy.toFixed(2)+"deg) translateY("+(-7*Math.min(1,Math.abs(cx)+Math.abs(cy))).toFixed(1)+"px)";
+        raf=requestAnimationFrame(tiltLoop);
+      }else{raf=0;card.style.transform="";}
+    }
     card.addEventListener("pointermove",function(e){
       var r=card.getBoundingClientRect();
       var px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;
       card.style.setProperty("--mx",(px*100)+"%");
       card.style.setProperty("--my",(py*100)+"%");
       if(!card.classList.contains("tilt"))return;
-      tx=(px-.5)*8;ty=(.5-py)*8;
-      if(!raf)raf=requestAnimationFrame(function(){
-        raf=0;
-        card.style.transform="perspective(950px) rotateY("+tx.toFixed(2)+"deg) rotateX("+ty.toFixed(2)+"deg) translateY(-7px)";
-      });
+      inside=true;tx=(px-.5)*8;ty=(.5-py)*8;
+      if(!raf)raf=requestAnimationFrame(tiltLoop);
     });
     card.addEventListener("pointerleave",function(){
-      if(card.classList.contains("tilt"))card.style.transform="";
+      inside=false;tx=0;ty=0;
+      if(card.classList.contains("tilt")&&!raf)raf=requestAnimationFrame(tiltLoop);
     });
-  });
-  $$(".magnetic").forEach(function(btn){
-    var raf=0;
-    btn.addEventListener("pointermove",function(e){
-      var r=btn.getBoundingClientRect();
-      var dx=(e.clientX-r.left-r.width/2)*.14,dy=(e.clientY-r.top-r.height/2)*.22-3;
-      if(!raf)raf=requestAnimationFrame(function(){
-        raf=0;btn.style.transform="translate("+dx.toFixed(1)+"px,"+dy.toFixed(1)+"px) scale(1.02)";
-      });
-    });
-    btn.addEventListener("pointerleave",function(){btn.style.transform="";});
   });
 }
 
@@ -700,7 +702,7 @@ $("#reviewForm").addEventListener("submit",function(e){
       bub.castShadow=false;g.add(bub);
     });
     g.position.set(x,y,z);g.scale.setScalar(s);scene.add(g);
-    floaters.push({o:g,y:y,ph:Math.random()*6.28,sp:.75+Math.random()*.6,rot:.35,drop:true});
+    floaters.push({o:g,y:y,ph:Math.random()*6.28,sp:.32+Math.random()*.22,rot:.35,drop:true});
     return g;
   }
   droplet(-2.75,2.35,.55,.78);droplet(2.95,-.55,.7,.66);droplet(-2.9,-1.15,.45,.54);
@@ -745,7 +747,7 @@ $("#reviewForm").addEventListener("submit",function(e){
     var tipCap=mesh(new THREE.SphereGeometry(.155,20,14),threadMat,0,-.755,0);
     tipCap.scale.y=.42;g.add(tipCap);
     g.position.set(x,y,z);g.rotation.set(.35,.3,rz);g.scale.setScalar(sc);scene.add(g);
-    floaters.push({o:g,y:y,ph:Math.random()*6.28,sp:.55,rot:0,baseZ:rz,baseX:.35});
+    floaters.push({o:g,y:y,ph:Math.random()*6.28,sp:.27,rot:0,baseZ:rz,baseX:.35});
     return g;
   }
   function nut3d(x,y,z,rx,rz,s){
@@ -765,7 +767,7 @@ $("#reviewForm").addEventListener("submit",function(e){
     var thread=mesh(new THREE.TorusGeometry(.135,.028,8,24),steel,0,0,.17);
     g.add(thread);
     g.position.set(x,y,z);g.rotation.set(rx,.25,rz);g.scale.setScalar(s);scene.add(g);
-    floaters.push({o:g,y:y,ph:Math.random()*6.28,sp:.6,rot:0,baseZ:rz,baseX:rx});
+    floaters.push({o:g,y:y,ph:Math.random()*6.28,sp:.3,rot:0,baseZ:rz,baseX:rx});
     return g;
   }
   bolt(-2.35,.3,.15,.8,1.12);          /* roxo esquerda, inclinado como na foto */
@@ -784,7 +786,7 @@ $("#reviewForm").addEventListener("submit",function(e){
      da retomada é imperceptível), retomando o balanço ocioso devagar. */
   var HOME_QUAT=new THREE.Quaternion().setFromEuler(new THREE.Euler(.03,-.1,0));
   rig.quaternion.copy(HOME_QUAT);
-  var BASE_SPIN=reduced?0:.28; /* giro lento sozinha, tipo globo de mesa */
+  var BASE_SPIN=reduced?0:.12; /* giro lento sozinha, tipo globo de mesa */
   var dragging=false,lastX=0,lastY=0,lastMoveT=0;
   var vel=new THREE.Vector2(0,BASE_SPIN); /* rad/s: x=vertical, y=horizontal */
   var _dq=new THREE.Quaternion(),_e=new THREE.Euler();
@@ -801,17 +803,18 @@ $("#reviewForm").addEventListener("submit",function(e){
   stage.addEventListener("pointermove",function(e){
     if(!dragging)return;
     var now=performance.now(),dt=Math.max(8,now-lastMoveT)/1000;lastMoveT=now;
-    var radY=(e.clientX-lastX)*.012,radX=(e.clientY-lastY)*.009;
+    var radY=(e.clientX-lastX)*.007,radX=(e.clientY-lastY)*.0055;
     lastX=e.clientX;lastY=e.clientY;
     applySpin(radX,radY);
     /* velocidade instantânea suavizada pra inércia sair natural */
-    vel.x+=(radX/dt-vel.x)*.35;
-    vel.y+=(radY/dt-vel.y)*.35;
-    var sp=vel.length();if(sp>7)vel.multiplyScalar(7/sp);
+    vel.x+=(radX/dt-vel.x)*.22;
+    vel.y+=(radY/dt-vel.y)*.22;
+    var sp=vel.length();if(sp>1.6)vel.multiplyScalar(1.6/sp);
   });
   function endDrag(){
     if(!dragging)return;
     dragging=false;
+    var sp=vel.length();if(sp>1.6)vel.multiplyScalar(1.6/sp);
     /* solta e continua rodando, desacelerando aos poucos (ventilador) */
     if(reduced)vel.set(0,0);
   }
@@ -828,33 +831,31 @@ $("#reviewForm").addEventListener("submit",function(e){
   }
   resize();addEventListener("resize",resize);
 
-  var visible=true;
-  new IntersectionObserver(function(en){visible=en[0].isIntersecting;}).observe(stage);
 
   var clock=new THREE.Clock();
   (function loop(){
     requestAnimationFrame(loop);
-    if(!visible||document.hidden){clock.getDelta();return;}
+    if(document.hidden){clock.getDelta();return;}
     var dt=Math.min(clock.getDelta(),.1),t=clock.elapsedTime;
     if(!dragging){
       /* inércia de ventilador/globo: gira com a velocidade que soltou e
          desacelera devagar até o giro lento de base — sem voltar de
          repente pra posição original, sem salto, sem travar */
       applySpin(vel.x*dt,vel.y*dt);
-      var decay=Math.exp(-.55*dt);
+      var decay=Math.exp(-.35*dt);
       vel.x*=decay;
       vel.y=BASE_SPIN+(vel.y-BASE_SPIN)*decay;
     }
-    rig.position.y=reduced?0:Math.sin(t*1.2)*.15;
-    heroModel.rotation.z=heroModelBaseZ+(reduced?0:Math.sin(t*.85)*.04);
+    rig.position.y=Math.sin(t*.55)*.16;
+    heroModel.rotation.z=heroModelBaseZ+(reduced?0:Math.sin(t*.42)*.025);
     floaters.forEach(function(f){
-      f.o.position.y=f.y+(reduced?0:Math.sin(t*f.sp+f.ph)*.18);
+      f.o.position.y=f.y+Math.sin(t*f.sp+f.ph)*.17;
       if(f.baseZ!==undefined){
         /* ferragem: balanço suave no próprio ângulo, sem girar sem parar */
         f.o.rotation.z=f.baseZ+(reduced?0:Math.sin(t*f.sp*.7+f.ph)*.1);
         f.o.rotation.x=f.baseX+(reduced?0:Math.cos(t*f.sp*.6+f.ph)*.08);
       }else{
-        f.o.rotation.y+=.008*f.rot;
+        f.o.rotation.y+=dt*.12*f.rot;
       }
       if(f.drop)f.o.rotation.z=reduced?0:Math.sin(t*f.sp*.8+f.ph)*.12;
     });
@@ -924,17 +925,17 @@ $("#reviewForm").addEventListener("submit",function(e){
     var sec=document.getElementById(id);if(!sec)return;
     var layer=document.createElement("div");
     layer.className="living-layer"+(idx%2?" alt":"");layer.setAttribute("aria-hidden","true");
-    var dots=mobile?7:14;
+    var dots=mobile?9:18;
     for(var i=0;i<dots;i++){
       var d=document.createElement("span");
-      var size=(3+Math.random()*6).toFixed(1);
+      var size=(4+Math.random()*7).toFixed(1);
       d.className="bg-dot"+(Math.random()<.28?" red":"");
       d.style.width=size+"px";d.style.height=size+"px";
       d.style.left=(Math.random()*98)+"%";d.style.top=(58+Math.random()*42)+"%";
       d.style.setProperty("--dot-x",((Math.random()*44-22).toFixed(0))+"px");
-      d.style.setProperty("--dot-a",(.3+Math.random()*.4).toFixed(2));
-      d.style.animationDuration=(11+Math.random()*13).toFixed(1)+"s";
-      d.style.animationDelay=(-Math.random()*16).toFixed(1)+"s";
+      d.style.setProperty("--dot-a",(.45+Math.random()*.4).toFixed(2));
+      d.style.animationDuration=(19+Math.random()*12).toFixed(1)+"s";
+      d.style.animationDelay=(-Math.random()*30).toFixed(1)+"s";
       layer.appendChild(d);
     }
     sets[id].forEach(function(f,j){
@@ -949,8 +950,8 @@ $("#reviewForm").addEventListener("submit",function(e){
       inner.style.width=f[1]+"px";inner.style.height=h+"px";
       if(f[0]==="ring")inner.style.borderWidth=Math.max(7,f[1]*.16)+"px";
       inner.style.setProperty("--rot",f[5]+"deg");
-      inner.style.animationDuration=(5.5+Math.random()*4.5).toFixed(1)+"s";
-      inner.style.animationDelay=(-Math.random()*6).toFixed(1)+"s";
+      inner.style.animationDuration=(11+Math.random()*6).toFixed(1)+"s";
+      inner.style.animationDelay=(-Math.random()*12).toFixed(1)+"s";
       w.appendChild(inner);layer.appendChild(w);
     });
     sec.insertBefore(layer,sec.firstChild);
@@ -963,8 +964,6 @@ $("#reviewForm").addEventListener("submit",function(e){
     var io=new IntersectionObserver(function(en){
       en.forEach(function(e){
         visible[e.target.id]=e.isIntersecting;
-        var l=e.target.querySelector(".living-layer");
-        if(l)l.classList.toggle("paused",!e.isIntersecting);
       });
     },{rootMargin:"120px"});
     layers.forEach(function(o){io.observe(o.sec);});

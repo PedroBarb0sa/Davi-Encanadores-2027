@@ -1,0 +1,33 @@
+# Davi Encanadores — deploy no Render (https://render.com)
+# Uso: Render Dashboard > New > Blueprint > conectar o repositório do GitHub.
+# ATENÇÃO: disco persistente só existe em plano pago (Starter ou maior).
+# No plano Free o site sobe pra testar, mas avaliações/fotos somem a cada deploy
+# e o serviço "dorme" sem visitas. Pra entregar ao cliente: Starter + disco.
+services:
+  - type: web
+    name: davi-encanadores
+    runtime: node
+    plan: starter
+    region: virginia
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      # Banco e fotos do painel no disco persistente (montado em /var/data)
+      - key: DB_FILE
+        value: /var/data/db.json
+      - key: UPLOADS_DIR
+        value: /var/data/uploads
+      # Login admin: já vem configurado no servidor (hash). Só defina estas
+      # duas variáveis se quiser TROCAR o login — as duas juntas.
+      # - key: ADMIN_EMAIL
+      #   sync: false
+      # - key: ADMIN_PASSWORD
+      #   sync: false
+    disk:
+      name: davi-dados
+      mountPath: /var/data
+      sizeGB: 1

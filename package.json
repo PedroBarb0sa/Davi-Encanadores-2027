@@ -5,7 +5,6 @@
   "type": "module",
   "description": "Davi Encanadores — landing page + painel admin + API (avaliações só estrelas, métricas, galeria). Zero dependências.",
   "scripts": {
-    "build": "rm -rf cloudflare/public && mkdir -p cloudflare/public/assets cloudflare/public/vendor && cp index.html styles.css app.js robots.txt sitemap.xml cloudflare/public/ && cp -r assets/. cloudflare/public/assets/ && cp vendor/three.min.js cloudflare/public/vendor/ && cp admin.html admin.js admin.css cloudflare/public/ 2>/dev/null || true",
     "start": "node server.js",
     "dev": "node --watch server.js"
   },

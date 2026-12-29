@@ -1,6 +1,10 @@
 DAVI ENCANADORES — SITE + SISTEMA COMPLETO
 ==========================================
 
+>>> COLOCAR NO AR: ver README-DEPLOY.md (Render + domínio
+>>> daviencanadores.com.br + Google). SEO/robots/sitemap já estão
+>>> com o domínio real. Cloudflare Workers NÃO roda este servidor Node.
+
 O QUE TEM NESTE PACOTE
 ----------------------
 1) Landing page nova (index.html + styles.css + app.js)
@@ -58,13 +62,13 @@ COMO RODAR
 ----------
 Pré-requisito: Node.js 18 ou mais novo. Não precisa npm install.
 
-  ADMIN_EMAIL=admin@seudominio.com.br ADMIN_PASSWORD=sua-senha-forte node server.js
+  ADMIN_EMAIL=admin@daviencanadores.com.br ADMIN_PASSWORD=sua-senha-forte node server.js
 
   Site:   http://localhost:3000
   Painel: http://localhost:3000/admin/avaliacoes
 
 No Windows (PowerShell):
-  $env:ADMIN_EMAIL="admin@seudominio.com.br"; $env:ADMIN_PASSWORD="sua-senha-forte"; node server.js
+  $env:ADMIN_EMAIL="admin@daviencanadores.com.br"; $env:ADMIN_PASSWORD="sua-senha-forte"; node server.js
 
 O login de administrador JA ESTA CONFIGURADO no servidor (usuario +
 senha guardada somente como hash scrypt, nunca em texto puro).
@@ -95,9 +99,9 @@ Render, Railway, Fly.io. Passo a passo:
      pro www, conforme o que a hospedagem oferecer. Não invente IP/CNAME:
      use exatamente o valor da tela da hospedagem.
 4. Aguarde a propagação (minutos até 48h) e ative o HTTPS na hospedagem
-   (Let's Encrypt, geralmente 1 clique). Teste https://seudominio e
-   https://www.seudominio.
-5. Troque "SEU-DOMINIO.com.br" em robots.txt e sitemap.xml pelo domínio
+   (Let's Encrypt, geralmente 1 clique). Teste https://daviencanadores.com.br e
+   https://www.daviencanadores.com.br.
+5. robots.txt e sitemap.xml já estão com daviencanadores.com.br (nada a trocar aqui)
    final e, se quiser, cadastre no Google Search Console enviando o
    /sitemap.xml.
 
