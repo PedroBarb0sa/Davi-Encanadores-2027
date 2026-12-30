@@ -116,7 +116,35 @@ function broadcast() {
   sseClients.forEach((res) => { try { res.write(payload); } catch { sseClients.delete(res); } });
 }
 
-const recentReviews = new Map(); // ip -> timestamp (1 envio/min, igual ao original)
+const recentReviews = new Map(); // ip -> [timestamps] anti-flood generoso
+const MESES = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+function stats(metric, period) {
+  const now = new Date(), bs = [];
+  if (period === "month") for (let i = 11; i >= 0; i--) {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1));
+    bs.push({ key: d.toISOString().slice(0, 7), label: MESES[d.getUTCMonth()] + "/" + String(d.getUTCFullYear()).slice(2) });
+  } else if (period === "year") for (let i = 4; i >= 0; i--) {
+    const y = now.getUTCFullYear() - i; bs.push({ key: String(y), label: String(y) });
+  } else for (let i = 29; i >= 0; i--) {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - i));
+    bs.push({ key: d.toISOString().slice(0, 10),
+      label: String(d.getUTCDate()).padStart(2, "0") + "/" + String(d.getUTCMonth() + 1).padStart(2, "0") });
+  }
+  const sum = {}, cnt = {};
+  bs.forEach((b) => { sum[b.key] = 0; cnt[b.key] = 0; });
+  const keyOf = (iso) => period === "year" ? iso.slice(0, 4) : period === "month" ? iso.slice(0, 7) : iso.slice(0, 10);
+  if (["pageViews","whatsappClicks","quoteRequests","galleryViews"].includes(metric)) {
+    Object.values(db.metrics).forEach((m) => { const k = keyOf(m.day); if (k in sum) sum[k] += m[metric] || 0; });
+  } else db.reviews.forEach((r) => {
+    const k = keyOf(String(r.createdAt)); if (!(k in sum)) return;
+    if (metric === "avgApproved") { if (r.status === "approved") { sum[k] += r.rating; cnt[k]++; } }
+    else if (metric === "pending") { if (r.status === "pending") sum[k]++; }
+    else sum[k]++;
+  });
+  const series = bs.map((b) => ({ label: b.label,
+    value: metric === "avgApproved" ? (cnt[b.key] ? Math.round((sum[b.key] / cnt[b.key]) * 10) / 10 : 0) : sum[b.key] }));
+  return { metric, period, series, total: series.reduce((a, s) => a + s.value, 0) };
+}
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://localhost");
@@ -135,9 +163,10 @@ const server = http.createServer(async (req, res) => {
     if (name.length < 2 || !Number.isInteger(rating) || rating < 1 || rating > 5)
       return send(res, 400, { error: "Informe seu nome e uma nota de 1 a 5 estrelas." });
     const ip = req.socket.remoteAddress || "unknown";
-    if (Date.now() - (recentReviews.get(ip) || 0) < 60_000)
-      return send(res, 429, { error: "Aguarde um minuto antes de enviar outra avaliação." });
-    recentReviews.set(ip, Date.now());
+    const hits = (recentReviews.get(ip) || []).filter((t) => Date.now() - t < 600_000);
+    if (hits.length >= 30)
+      return send(res, 429, { error: "Muitas avaliações seguidas. Aguarde alguns minutos e tente de novo." });
+    hits.push(Date.now()); recentReviews.set(ip, hits);
     const review = { id: db.nextReviewId++, name, rating, comment: "", source: "site", status: "pending", createdAt: new Date().toISOString() };
     db.reviews.unshift(review); saveDb(); broadcast();
     return send(res, 201, { ok: true, status: "pending" });
@@ -179,6 +208,14 @@ const server = http.createServer(async (req, res) => {
     if (!isAdmin(req)) return send(res, 401, { error: "Não autorizado." });
     if (p === "/api/admin/summary" && req.method === "GET")
       return send(res, 200, summary());
+    if (p === "/api/admin/stats" && req.method === "GET") {
+      const metric = url.searchParams.get("metric") || "pageViews";
+      const period = ["day","month","year"].includes(url.searchParams.get("period"))
+        ? url.searchParams.get("period") : "day";
+      if (!["pageViews","whatsappClicks","quoteRequests","galleryViews","reviews","avgApproved","pending"].includes(metric))
+        return send(res, 400, { error: "Métrica inválida." });
+      return send(res, 200, stats(metric, period));
+    }
     if (p === "/api/admin/events" && req.method === "GET") {
       res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache",
         Connection: "keep-alive", "X-Accel-Buffering": "no" });

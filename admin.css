@@ -59,3 +59,52 @@ input,textarea{background:rgba(10,10,12,.66);border-color:rgba(255,255,255,.18);
 .live-dot{width:9px;height:9px;border-radius:50%;background:#ff2a1f;box-shadow:0 0 0 0 rgba(255,42,31,.55);animation:livePulse 1.6s infinite}
 @keyframes livePulse{70%{box-shadow:0 0 0 9px rgba(255,42,31,0)}100%{box-shadow:0 0 0 0 rgba(255,42,31,0)}}
 .metrics-reviews{margin-top:14px}
+
+/* ===== correção cards brancos: --ink virou claro no tema escuro e o
+   fundo dos cards usava var(--ink) = branco com número branco ===== */
+.metrics article{background:linear-gradient(160deg,#2b2b31,#17171b);color:#fff;
+  border:1px solid rgba(255,255,255,.14);cursor:pointer;position:relative;
+  transition:transform .25s var(--ease),border-color .25s}
+.metrics article:hover{transform:translateY(-3px);border-color:rgba(255,42,31,.65)}
+.metrics article:active{transform:scale(.98)}
+.metrics strong{color:#fff}
+.metrics span{color:#cfd4dc}
+.metrics article::after{content:"📊";position:absolute;top:14px;right:16px;font-size:.95rem;opacity:.75}
+.hint{color:#b9bec7;font-size:.85rem;font-weight:600;margin-top:20px}
+.feedback.ok{color:#7ee2ae}.feedback.err{color:#ffb3ae}
+
+/* abas de filtro / período */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 6px}
+.tabs button{font:inherit;font-weight:700;font-size:.88rem;cursor:pointer;
+  padding:10px 18px;border-radius:999px;color:#e8eaee;
+  background:rgba(10,10,12,.66);border:2px solid rgba(255,255,255,.18);transition:.25s}
+.tabs button b{background:rgba(255,255,255,.14);border-radius:999px;padding:1px 9px;margin-left:5px}
+.tabs button.on{background:linear-gradient(145deg,#ff2a1f,#e10600);border-color:transparent;color:#fff}
+.tabs button.on b{background:rgba(0,0,0,.28)}
+
+/* gráfico */
+.chart-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.chart-sub{margin:4px 0 10px}
+#chartCanvas{width:100%;display:block}
+
+/* galeria compacta por categoria recolhível */
+.add-form{margin:14px 0 6px;padding:20px;border:2px dashed rgba(255,255,255,.2);border-radius:22px}
+.gcat{border:1px solid rgba(255,255,255,.13);border-radius:20px;margin-top:14px;overflow:hidden;background:rgba(10,10,12,.35)}
+.gcat-head{width:100%;font:inherit;font-weight:800;color:#fff;cursor:pointer;text-align:left;
+  background:linear-gradient(160deg,rgba(43,43,49,.9),rgba(23,23,27,.9));border:0;
+  padding:15px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.gcat-head small{color:#b9bec7;font-weight:600}
+.gcat-body{padding:6px 16px 14px}
+.gcat.closed .gcat-body{display:none}
+.gcat-head .chev{transition:transform .25s}
+.gcat.closed .chev{transform:rotate(-90deg)}
+.gitem{grid-template-columns:76px 1fr;gap:14px;padding:14px 0;align-items:start}
+.gitem img{width:76px;height:76px;border-radius:14px}
+.gitem .gfields{gap:9px}
+.gitem input,.gitem textarea{padding:10px 14px;font-size:.9rem}
+.gedit{display:none}
+.gitem.open .gedit{display:flex;flex-direction:column;gap:9px}
+@media(max-width:720px){.gitem{grid-template-columns:64px 1fr}.gitem img{width:64px;height:64px}
+  .metrics strong{font-size:1.9rem}.card{padding:22px 18px}}
+
+[hidden]{display:none!important}

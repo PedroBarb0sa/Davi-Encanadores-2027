@@ -344,14 +344,11 @@ $("#reviewForm").addEventListener("submit",function(e){
   var name=$("#reviewName").value.trim(),fb=$("#reviewFeedback"),btn=$("#reviewSubmit");
   if(!name){fb.className="feedback err";fb.textContent="Conta pra gente seu nome pra enviar a avaliação.";return;}
   btn.disabled=true;btn.textContent="Enviando…";
-  api("/api/reviews",{method:"POST",body:JSON.stringify({name:name,rating:rating})}).catch(function(){
-    try{
-      var saved=JSON.parse(localStorage.getItem("davi-avaliacoes")||"[]");
-      saved.push({name:name,rating:rating,date:new Date().toISOString()});
-      localStorage.setItem("davi-avaliacoes",JSON.stringify(saved));
-    }catch(err){}
-  });
-  setTimeout(function(){
+  /* Sucesso SÓ se o servidor salvou: antes mostrava "recebemos" mesmo
+     quando o envio era recusado, e a avaliação sumia sem aparecer
+     no painel pra aprovar. */
+  api("/api/reviews",{method:"POST",body:JSON.stringify({name:name,rating:rating})})
+  .then(function(){ setTimeout(function(){
     btn.disabled=false;btn.textContent="Enviar avaliação ↗";
     btn.classList.add("sent");setTimeout(function(){btn.classList.remove("sent");},1600);
     var ok=$("#reviewSuccess");
@@ -365,7 +362,12 @@ $("#reviewForm").addEventListener("submit",function(e){
     fb.className="feedback ok";
     fb.textContent="Recebemos sua avaliação. Ela ficará pendente até a aprovação da equipe.";
     $("#reviewName").value="";rating=5;paintRating();paintRatingLabel(5);
-  },650);
+  },650); })
+  .catch(function(err){
+    btn.disabled=false;btn.textContent="Enviar avaliação ↗";
+    fb.className="feedback err";
+    fb.textContent=(err&&err.message&&err.message!=="static")?err.message:"Não consegui enviar agora. Tente de novo em instantes.";
+  });
 });
 
 /* ---------- objeto 3D do hero (Three.js) ----------
