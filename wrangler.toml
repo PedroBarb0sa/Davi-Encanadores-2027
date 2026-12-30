@@ -11,7 +11,12 @@ compatibility_date = "2025-01-01"
 [assets]
 directory = "./dist"
 binding = "ASSETS"
-run_worker_first = ["/api/*", "/admin", "/admin/*", "/healthz", "/assets/uploads/*"]
+# Sem isto o padrão auto-trailing-slash responde 307 /admin.html -> /admin
+# e o Worker devolvia esse redirect pro navegador = ERR_TOO_MANY_REDIRECTS
+# no painel. Com "none", .html é servido direto; "/" e "/admin*" o Worker
+# mapeia pra index.html/admin.html (ver src/worker.js).
+html_handling = "none"
+run_worker_first = ["/", "/api/*", "/admin", "/admin/*", "/healthz", "/assets/uploads/*"]
 
 [vars]
 ADMIN_USER = "DaviENC232"
