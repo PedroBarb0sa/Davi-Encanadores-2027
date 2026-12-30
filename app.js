@@ -256,7 +256,7 @@ function showWork(){
   $("#workDesc").textContent=w.description;
   $("#workCount").textContent="TRABALHO REALIZADO · "+(current+1)+"/"+works.length;
   var svc=w.title.charAt(0).toLowerCase()+w.title.slice(1);
-  $("#workWhats").href="https://api.whatsapp.com/send?phone=554884017604&text="+
+  $("#workWhats").href="https://api.whatsapp.com/send?phone=5548984017604&text="+
     encodeURIComponent("Olá, Davi! Vim pelo site Davi Encanadores e tenho interesse em "+svc+".");
   workModal.hidden=false;document.body.style.overflow="hidden";
 }
