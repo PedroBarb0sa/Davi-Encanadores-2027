@@ -154,12 +154,26 @@ async function handle(req, env, ctx, url, p) {
   }
 
   if (!p.startsWith("/api/")) {
-    /* estáticos (landing, admin, css/js, imagens, vendor) */
-    if (p === "/admin" || p === "/admin/avaliacoes") {
-      const assetUrl = new URL("/admin.html", url);
-      return env.ASSETS.fetch(new Request(assetUrl, req));
+    /* Estáticos (landing, admin, css/js, imagens, vendor).
+       html_handling="none" no wrangler.toml: "/" e "/admin*" não são
+       mapeados pelos assets, então o Worker busca o .html direto.
+       E se os assets responderem redirect mesmo assim (ex.: config antiga
+       em cache), segue o redirect AQUI dentro, nunca devolve pro
+       navegador — devolver era o loop ERR_TOO_MANY_REDIRECTS do painel:
+       /admin/avaliacoes -> 307 /admin -> Worker -> 307 /admin -> ... */
+    const assetPath =
+      p === "/" ? "/index.html" :
+      (p === "/admin" || p === "/admin/" ||
+       p === "/admin/avaliacoes" || p === "/admin/avaliacoes/") ? "/admin.html" :
+      p;
+    let assetReq = new Request(new URL(assetPath + url.search, url), req);
+    for (let i = 0; i < 4; i++) {
+      const res = await env.ASSETS.fetch(assetReq);
+      const loc = res.headers.get("location");
+      if (res.status < 300 || res.status >= 400 || !loc) return res;
+      assetReq = new Request(new URL(loc, url), req);
     }
-    return env.ASSETS.fetch(req);
+    return new Response("Não encontrado", { status: 404 });
   }
 
   await ensureDb(env);
