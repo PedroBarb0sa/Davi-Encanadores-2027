@@ -33,6 +33,8 @@ const SCHEMA = [
      galleryViews INTEGER NOT NULL DEFAULT 0)`,
   `CREATE TABLE IF NOT EXISTS review_rate (
      ip TEXT PRIMARY KEY, lastAt INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS review_hits (
+     ip TEXT NOT NULL, at INTEGER NOT NULL)`,
 ];
 
 let dbReady = null;
@@ -117,6 +119,54 @@ async function summary(env) {
     updatedAt: new Date().toISOString(),
   };
 }
+/* ---------- gráfico de métrica (dia/mês/ano) ---------- */
+const MESES = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+function buckets(period) {
+  const now = new Date(), out = [];
+  if (period === "month") {
+    for (let i = 11; i >= 0; i--) {
+      const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1));
+      out.push({ key: d.toISOString().slice(0, 7), label: MESES[d.getUTCMonth()] + "/" + String(d.getUTCFullYear()).slice(2) });
+    }
+  } else if (period === "year") {
+    for (let i = 4; i >= 0; i--) {
+      const y = now.getUTCFullYear() - i;
+      out.push({ key: String(y), label: String(y) });
+    }
+  } else {
+    for (let i = 29; i >= 0; i--) {
+      const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - i));
+      out.push({ key: d.toISOString().slice(0, 10),
+        label: String(d.getUTCDate()).padStart(2, "0") + "/" + String(d.getUTCMonth() + 1).padStart(2, "0") });
+    }
+  }
+  return out;
+}
+async function stats(env, metric, period) {
+  const bs = buckets(period);
+  const sum = {}, cnt = {};
+  bs.forEach((b) => { sum[b.key] = 0; cnt[b.key] = 0; });
+  const keyOf = (iso) => period === "year" ? iso.slice(0, 4) : period === "month" ? iso.slice(0, 7) : iso.slice(0, 10);
+  const kinds = ["pageViews", "whatsappClicks", "quoteRequests", "galleryViews"];
+  if (kinds.includes(metric)) {
+    const { results } = await env.DB.prepare("SELECT day, " + metric + " AS v FROM metrics").all();
+    results.forEach((r) => { const k = keyOf(r.day); if (k in sum) sum[k] += r.v || 0; });
+  } else {
+    const { results } = await env.DB.prepare("SELECT rating, status, createdAt FROM reviews").all();
+    results.forEach((r) => {
+      const k = keyOf(String(r.createdAt));
+      if (!(k in sum)) return;
+      if (metric === "avgApproved") { if (r.status === "approved") { sum[k] += r.rating; cnt[k]++; } }
+      else if (metric === "pending") { if (r.status === "pending") sum[k]++; }
+      else sum[k]++;
+    });
+  }
+  const series = bs.map((b) => ({
+    label: b.label,
+    value: metric === "avgApproved" ? (cnt[b.key] ? Math.round((sum[b.key] / cnt[b.key]) * 10) / 10 : 0) : sum[b.key],
+  }));
+  return { metric, period, series, total: series.reduce((a, s) => a + s.value, 0) };
+}
 async function allReviews(env) {
   const { results } = await env.DB.prepare("SELECT * FROM reviews ORDER BY id DESC").all();
   return results;
@@ -192,12 +242,18 @@ async function handle(req, env, ctx, url, p) {
     if (body.website) return json({ error: "Envio inválido" }, 400); // honeypot
     if (name.length < 2 || !Number.isInteger(rating) || rating < 1 || rating > 5)
       return json({ error: "Informe seu nome e uma nota de 1 a 5 estrelas." }, 400);
+    /* Anti-flood generoso (30 envios/10min por IP). Antes era 1/min:
+       quem enviava várias seguidas tinha o resto recusado em silêncio
+       e nunca aparecia pra aprovar. Aprovação manual já é o anti-spam. */
     const ip = req.headers.get("cf-connecting-ip") || "unknown";
-    const last = await env.DB.prepare("SELECT lastAt FROM review_rate WHERE ip = ?").bind(ip).first();
-    if (last && Date.now() - last.lastAt < 60_000)
-      return json({ error: "Aguarde um minuto antes de enviar outra avaliação." }, 429);
+    const now = Date.now();
+    const hits = await env.DB.prepare(
+      "SELECT COUNT(*) AS n FROM review_hits WHERE ip = ? AND at > ?").bind(ip, now - 600_000).first();
+    if (hits && hits.n >= 30)
+      return json({ error: "Muitas avaliações seguidas. Aguarde alguns minutos e tente de novo." }, 429);
     await env.DB.batch([
-      env.DB.prepare("INSERT INTO review_rate (ip,lastAt) VALUES (?,?) ON CONFLICT(ip) DO UPDATE SET lastAt = excluded.lastAt").bind(ip, Date.now()),
+      env.DB.prepare("DELETE FROM review_hits WHERE at < ?").bind(now - 3_600_000),
+      env.DB.prepare("INSERT INTO review_hits (ip,at) VALUES (?,?)").bind(ip, now),
       env.DB.prepare("INSERT INTO reviews (name,rating,comment,source,status,createdAt) VALUES (?,?,?,'site','pending',?)")
         .bind(name, rating, "", new Date().toISOString()),
     ]);
@@ -247,6 +303,14 @@ async function handle(req, env, ctx, url, p) {
     if (!(await isAdmin(req, env))) return json({ error: "Não autorizado." }, 401);
 
     if (p === "/api/admin/summary" && req.method === "GET") return json(await summary(env));
+    if (p === "/api/admin/stats" && req.method === "GET") {
+      const metric = url.searchParams.get("metric") || "pageViews";
+      const period = ["day", "month", "year"].includes(url.searchParams.get("period"))
+        ? url.searchParams.get("period") : "day";
+      if (!["pageViews","whatsappClicks","quoteRequests","galleryViews","reviews","avgApproved","pending"].includes(metric))
+        return json({ error: "Métrica inválida." }, 400);
+      return json(await stats(env, metric, period));
+    }
     if (p === "/api/admin/events" && req.method === "GET") {
       /* SSE simplificado: manda o estado atual e segura ~20s;
          ao cair, o painel entra em polling de 5s (já existe no admin.js). */
