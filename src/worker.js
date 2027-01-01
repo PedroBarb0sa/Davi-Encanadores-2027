@@ -35,6 +35,8 @@ const SCHEMA = [
      ip TEXT PRIMARY KEY, lastAt INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS review_hits (
      ip TEXT NOT NULL, at INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS settings (
+     key TEXT PRIMARY KEY, value TEXT NOT NULL)`,
 ];
 
 let dbReady = null;
@@ -42,6 +44,10 @@ function ensureDb(env) {
   if (!dbReady) {
     dbReady = (async () => {
       await env.DB.batch(SCHEMA.map((sql) => env.DB.prepare(sql)));
+      await env.DB.batch([
+        env.DB.prepare("INSERT OR IGNORE INTO settings (key,value) VALUES ('googleReviewCount','282')"),
+        env.DB.prepare("INSERT OR IGNORE INTO settings (key,value) VALUES ('googleReviewAvg','4.9')"),
+      ]);
       const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM gallery").first();
       if (!row || !row.n) {
         await env.DB.batch(SEED_GALLERY.map((g) =>
@@ -91,9 +97,23 @@ async function isAdmin(req, env) {
 }
 
 /* ---------- resumo pro painel ---------- */
+async function googleBase(env) {
+  const { results } = await env.DB.prepare("SELECT key,value FROM settings WHERE key IN ('googleReviewCount','googleReviewAvg')").all();
+  const m = {}; results.forEach(r => m[r.key] = r.value);
+  const count = Math.max(0, parseInt(m.googleReviewCount) || 0);
+  const avg = Math.min(5, Math.max(0, parseFloat(m.googleReviewAvg) || 0));
+  return { count, avg, sum: count * avg };
+}
+function combinedReviews(revRow, google) {
+  const siteCount = revRow.approved || 0, siteSum = revRow.sumApproved || 0;
+  const count = google.count + siteCount, sum = google.sum + siteSum;
+  return { googleCount: google.count, googleAvg: google.avg, siteCount,
+    siteAvg: siteCount ? Math.round(siteSum/siteCount*10)/10 : 0,
+    combinedCount: count, combinedAvg: count ? Math.round(sum/count*10)/10 : 0 };
+}
 async function summary(env) {
   const day = new Date().toISOString().slice(0, 10);
-  const [todayRow, totalsRow, revRow] = await Promise.all([
+  const [todayRow, totalsRow, revRow, google] = await Promise.all([
     env.DB.prepare("SELECT * FROM metrics WHERE day = ?").bind(day).first(),
     env.DB.prepare(`SELECT COALESCE(SUM(pageViews),0) AS pageViews,
       COALESCE(SUM(whatsappClicks),0) AS whatsappClicks,
@@ -105,6 +125,7 @@ async function summary(env) {
       COALESCE(SUM(status='rejected'),0) AS rejected,
       COALESCE(SUM(CASE WHEN status='approved' THEN rating ELSE 0 END),0) AS sumApproved
       FROM reviews`).first(),
+    googleBase(env),
   ]);
   const today = todayRow || { day, pageViews: 0, whatsappClicks: 0, quoteRequests: 0, galleryViews: 0 };
   const approved = revRow.approved || 0;
@@ -115,6 +136,7 @@ async function summary(env) {
       pending: revRow.pending || 0, rejected: revRow.rejected || 0,
       sumApproved: revRow.sumApproved || 0,
       avgApproved: approved ? Math.round((revRow.sumApproved / approved) * 10) / 10 : 0,
+      ...combinedReviews(revRow, google),
     },
     updatedAt: new Date().toISOString(),
   };
@@ -165,7 +187,14 @@ async function stats(env, metric, period) {
     label: b.label,
     value: metric === "avgApproved" ? (cnt[b.key] ? Math.round((sum[b.key] / cnt[b.key]) * 10) / 10 : 0) : sum[b.key],
   }));
-  return { metric, period, series, total: series.reduce((a, s) => a + s.value, 0) };
+  const sumry = await summary(env);
+  const cardTotals = {
+    pageViews: sumry.totals.pageViews, whatsappClicks: sumry.totals.whatsappClicks,
+    quoteRequests: sumry.totals.quoteRequests, galleryViews: sumry.totals.galleryViews,
+    reviews: sumry.reviews.combinedCount, avgApproved: sumry.reviews.combinedAvg,
+    pending: sumry.reviews.pending,
+  };
+  return { metric, period, series, total: series.reduce((a, s) => a + s.value, 0), cardTotal: cardTotals[metric] };
 }
 async function allReviews(env) {
   const { results } = await env.DB.prepare("SELECT * FROM reviews ORDER BY id DESC").all();
@@ -230,9 +259,12 @@ async function handle(req, env, ctx, url, p) {
 
   /* ---------- API pública ---------- */
   if (p === "/api/reviews" && req.method === "GET") {
-    const { results } = await env.DB.prepare(
-      "SELECT * FROM reviews WHERE status = 'approved' ORDER BY id DESC").all();
-    return json(results);
+    const [{ results }, google] = await Promise.all([
+      env.DB.prepare("SELECT * FROM reviews WHERE status = 'approved' ORDER BY id DESC").all(),
+      googleBase(env),
+    ]);
+    const revRow = { approved: results.length, sumApproved: results.reduce((a,r)=>a+(r.rating||0),0) };
+    return json({ reviews: results, ...combinedReviews(revRow, google) });
   }
   if (p === "/api/reviews" && req.method === "POST") {
     const body = await readJson(req);
@@ -325,6 +357,16 @@ async function handle(req, env, ctx, url, p) {
       return new Response(readable, {
         headers: { "Content-Type": "text/event-stream", "Cache-Control": "no-cache" },
       });
+    }
+    if (p === "/api/admin/google-reviews" && req.method === "PUT") {
+      const body = await readJson(req) || {};
+      const count = Math.max(0, Math.min(1000000, parseInt(body.count) || 0));
+      const avg = Math.min(5, Math.max(0, parseFloat(String(body.avg).replace(',', '.')) || 0));
+      await env.DB.batch([
+        env.DB.prepare("INSERT INTO settings(key,value) VALUES('googleReviewCount',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(String(count)),
+        env.DB.prepare("INSERT INTO settings(key,value) VALUES('googleReviewAvg',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(String(avg)),
+      ]);
+      return json(await summary(env));
     }
     if (p === "/api/admin/reviews" && req.method === "GET") return json(await allReviews(env));
     if (p === "/api/admin/metrics" && req.method === "GET") {
