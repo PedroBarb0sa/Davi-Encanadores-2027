@@ -47,17 +47,31 @@ $("#logoutBtn").addEventListener("click",function(){
 function applySummary(sum){
   if(!sum)return;
   var t=sum.today||{},tot=sum.totals||{},r=sum.reviews||{};
-  $("#mViews").textContent=t.pageViews||0;
-  $("#mWhats").textContent=t.whatsappClicks||0;
-  $("#mQuotes").textContent=t.quoteRequests||0;
-  $("#mGallery").textContent=t.galleryViews||0;
-  $("#mReviewsTotal").textContent=r.total||0;
-  $("#mReviewsAvg").textContent=String(r.avgApproved||0).replace(".",",")+" ★";
+  $("#mViews").textContent=tot.pageViews||0;
+  $("#mWhats").textContent=tot.whatsappClicks||0;
+  $("#mQuotes").textContent=tot.quoteRequests||0;
+  $("#mGallery").textContent=tot.galleryViews||0;
+  $("#mViewsToday").textContent=t.pageViews||0;
+  $("#mWhatsToday").textContent=t.whatsappClicks||0;
+  $("#mQuotesToday").textContent=t.quoteRequests||0;
+  $("#mGalleryToday").textContent=t.galleryViews||0;
+  $("#mReviewsTotal").textContent=r.combinedCount!=null?r.combinedCount:(r.total||0);
+  $("#mReviewsAvg").textContent=String(r.combinedAvg!=null?r.combinedAvg:(r.avgApproved||0)).replace(".",",")+" ★";
+  if(r.googleCount!=null){
+    $("#googleCount").value=r.googleCount;$("#googleAvg").value=r.googleAvg;
+    $("#googleBaseInfo").textContent=r.googleCount+" avaliações no Google (média "+String(r.googleAvg).replace(".",",")+") + "+r.siteCount+" aprovadas no site = "+r.combinedCount+" no total, média "+String(r.combinedAvg).replace(".",",")+".";
+  }
   $("#mPending").textContent=r.pending||0;
-  $("#mViewsTotal").textContent=tot.pageViews||0;
+  $("#mSiteApproved").textContent=r.siteCount||0;
   var stamp=$("#liveStamp");
   if(stamp)stamp.textContent="· atualizado "+new Date(sum.updatedAt||Date.now()).toLocaleTimeString("pt-BR");
 }
+$("#googleForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  api("/api/admin/google-reviews",{method:"PUT",body:JSON.stringify({count:$("#googleCount").value,avg:$("#googleAvg").value})})
+    .then(function(sum){applySummary(sum);feedback("Base do Google salva e somada com o site.");})
+    .catch(function(err){feedback(err.message);});
+});
 function loadSummary(){return api("/api/admin/summary").then(applySummary).catch(function(){});}
 var allReviewsCache=[],reviewFilter="pending";
 var STATUS_PT={pending:"Pendente",approved:"Aprovada",rejected:"Rejeitada"};
@@ -255,7 +269,8 @@ function loadChart(){
   api("/api/admin/stats?metric="+chartMetric+"&period="+chartPeriod).then(function(d){
     var nomes={day:"últimos 30 dias",month:"últimos 12 meses",year:"últimos 5 anos"};
     $("#chartSub").textContent=chartTitleText+" — "+nomes[chartPeriod]+
-      (chartMetric==="avgApproved"?"":" · total no período: "+d.total);
+      " · card (total geral): "+String(d.cardTotal).replace(".",",")+
+      (chartMetric==="avgApproved"?" · gráfico: média das aprovadas no site por período":" · no período do gráfico: "+d.total);
     drawChart(d.series,chartMetric==="avgApproved");
   }).catch(function(e){feedback(e.message);});
 }

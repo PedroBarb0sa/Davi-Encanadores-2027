@@ -8,7 +8,7 @@
 <link rel="icon" href="/assets/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/admin.css?v=20261229i">
+<link rel="stylesheet" href="/admin.css?v=20270101a">
 </head>
 <body>
 <main class="shell">
@@ -38,16 +38,16 @@
 
     <p class="hint">Toque num card pra ver o gráfico 📊</p>
     <div class="metrics">
-      <article data-metric="pageViews" data-title="Visitas ao site"><strong id="mViews">0</strong><span>Visitas hoje</span></article>
-      <article data-metric="whatsappClicks" data-title="Cliques no WhatsApp"><strong id="mWhats">0</strong><span>Cliques no WhatsApp</span></article>
-      <article data-metric="quoteRequests" data-title="Solicitações de orçamento"><strong id="mQuotes">0</strong><span>Solicitações de orçamento</span></article>
-      <article data-metric="galleryViews" data-title="Visualizações da galeria"><strong id="mGallery">0</strong><span>Visualizações da galeria</span></article>
+      <article data-metric="pageViews" data-title="Visitas ao site"><strong id="mViews">0</strong><span>Visitas (total) · <b id="mViewsToday">0</b> hoje</span></article>
+      <article data-metric="whatsappClicks" data-title="Cliques no WhatsApp"><strong id="mWhats">0</strong><span>Cliques WhatsApp (total) · <b id="mWhatsToday">0</b> hoje</span></article>
+      <article data-metric="quoteRequests" data-title="Solicitações de orçamento"><strong id="mQuotes">0</strong><span>Orçamentos (total) · <b id="mQuotesToday">0</b> hoje</span></article>
+      <article data-metric="galleryViews" data-title="Visualizações da galeria"><strong id="mGallery">0</strong><span>Galeria (total) · <b id="mGalleryToday">0</b> hoje</span></article>
     </div>
     <div class="metrics metrics-reviews">
-      <article data-metric="reviews" data-title="Avaliações recebidas"><strong id="mReviewsTotal">0</strong><span>Avaliações feitas (total)</span></article>
-      <article data-metric="avgApproved" data-title="Média das avaliações aprovadas"><strong id="mReviewsAvg">0,0 ★</strong><span>Média das aprovadas</span></article>
+      <article data-metric="reviews" data-title="Avaliações recebidas"><strong id="mReviewsTotal">0</strong><span>Avaliações Google + site</span></article>
+      <article data-metric="avgApproved" data-title="Média das avaliações aprovadas"><strong id="mReviewsAvg">0,0 ★</strong><span>Média Google + site</span></article>
       <article data-metric="pending" data-title="Avaliações aguardando aprovação"><strong id="mPending">0</strong><span>Aguardando aprovação</span></article>
-      <article data-metric="pageViews" data-title="Acessos ao site"><strong id="mViewsTotal">0</strong><span>Acessos ao site (total)</span></article>
+      <article data-metric="reviews" data-title="Avaliações aprovadas no site"><strong id="mSiteApproved">0</strong><span>Aprovadas só no site</span></article>
     </div>
 
     <section class="card chart-card" id="chartCard" hidden>
@@ -64,6 +64,16 @@
       <canvas id="chartCanvas" height="260"></canvas>
     </section>
 
+    <section class="card">
+      <h2>Base do Google</h2>
+      <p class="muted" id="googleBaseInfo">Carregando…</p>
+      <form id="googleForm" class="add-form">
+        <label>Quantidade no Google<input type="number" id="googleCount" min="0" step="1" required></label>
+        <label>Média no Google<input type="number" id="googleAvg" min="0" max="5" step="0.1" required></label>
+        <button class="btn btn-red" type="submit">Salvar base do Google</button>
+      </form>
+      <p class="muted">O site soma essa base com as avaliações aprovadas aqui, em tempo real, mesmo com a aba do Google fechada. Quando o Google mudar, atualize só estes dois números.</p>
+    </section>
     <section class="card">
       <h2>Avaliações <small>(só estrelas, sem comentário)</small></h2>
       <div class="tabs" id="reviewTabs">
@@ -94,6 +104,6 @@
     </section>
   </section>
 </main>
-<script src="/admin.js?v=20261229i"></script>
+<script src="/admin.js?v=20270101a"></script>
 </body>
 </html>

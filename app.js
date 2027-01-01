@@ -154,14 +154,16 @@ if(scoreEl){
 
 /* avaliações aprovadas vindas do banco do servidor: ao recarregar a
    página, a média/contagem continuam salvas (não é só navegador) */
-api("/api/reviews").then(function(list){
-  if(!Array.isArray(list)||!list.length)return;
-  var sum=list.reduce(function(a,r){return a+(Number(r.rating)||0);},0);
-  var avg=Math.round((sum/list.length)*10)/10;
+api("/api/reviews").then(function(d){
+  var list=Array.isArray(d)?d:(d.reviews||[]);
+  var avg=d.combinedAvg||0,count=d.combinedCount||list.length;
+  if(!count)return;
   if(scoreEl){scoreEl.setAttribute("data-count",avg);
     scoreEl.textContent=avg.toFixed(1).replace(".",",");}
   var lbl=$(".review-score span");
-  if(lbl)lbl.textContent="Média de "+list.length+" avaliaç"+(list.length>1?"ões aprovadas":"ão aprovada")+" no site";
+  if(lbl)lbl.textContent="Média de "+count+" avaliações (Google + site)";
+  var small=$(".review-score small");
+  if(small)small.textContent=(d.googleCount||0)+" no Google + "+(d.siteCount||list.length)+" aprovadas no site · atualiza em tempo real";
   var stars=$(".review-score .stars");
   if(stars){var full=Math.round(avg);stars.textContent="★".repeat(full)+"☆".repeat(5-full);}
 }).catch(function(){});
