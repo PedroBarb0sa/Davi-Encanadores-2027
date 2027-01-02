@@ -161,7 +161,7 @@ api("/api/reviews").then(function(d){
   if(scoreEl){scoreEl.setAttribute("data-count",avg);
     scoreEl.textContent=avg.toFixed(1).replace(".",",");}
   var lbl=$(".review-score span");
-  if(lbl)lbl.textContent="Média de "+count+" avaliações";
+  if(lbl)lbl.textContent="Média de avaliações";
   var small=$(".review-score small");
   if(small)small.remove();
   var stars=$(".review-score .stars");
