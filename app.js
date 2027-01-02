@@ -161,9 +161,9 @@ api("/api/reviews").then(function(d){
   if(scoreEl){scoreEl.setAttribute("data-count",avg);
     scoreEl.textContent=avg.toFixed(1).replace(".",",");}
   var lbl=$(".review-score span");
-  if(lbl)lbl.textContent="Média de "+count+" avaliações (Google + site)";
+  if(lbl)lbl.textContent="Média de "+count+" avaliações";
   var small=$(".review-score small");
-  if(small)small.textContent=(d.googleCount||0)+" no Google + "+(d.siteCount||list.length)+" aprovadas no site · atualiza em tempo real";
+  if(small)small.remove();
   var stars=$(".review-score .stars");
   if(stars){var full=Math.round(avg);stars.textContent="★".repeat(full)+"☆".repeat(5-full);}
 }).catch(function(){});
